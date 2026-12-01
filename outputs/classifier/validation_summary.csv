@@ -1,0 +1,4 @@
+model,description,input_shape,parameters,best_epoch,val_accuracy,val_macro_f1
+A,MLP on PCA-50,"(50,)",48633,95,0.9884,0.9899
+B,CNN on 112x92 images,"(112, 92, 1)",817460,66,1.0,1.0
+C,MLP on PCA-50 + K-Means features,"(90,)",58953,88,0.9884,0.9906
