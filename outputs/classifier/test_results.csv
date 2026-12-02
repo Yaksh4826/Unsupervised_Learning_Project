@@ -1,0 +1,9 @@
+model,description,split,accuracy,macro_precision,macro_recall,macro_f1,cross_entropy
+1-NN,1-nearest neighbour on PCA-50 (baseline),validation,0.9884,0.99,0.9833,0.9844,
+1-NN,1-nearest neighbour on PCA-50 (baseline),test,0.9885,0.99,0.9917,0.9899,
+A,MLP on PCA-50,validation,1.0,1.0,1.0,1.0,0.0072
+A,MLP on PCA-50,test,0.9885,0.99,0.9917,0.9899,0.0397
+B,CNN on 112x92 images,validation,1.0,1.0,1.0,1.0,0.0
+B,CNN on 112x92 images,test,1.0,1.0,1.0,1.0,0.0013
+C,MLP on PCA-50 + K-Means features,validation,0.9884,0.99,0.9929,0.9906,0.035
+C,MLP on PCA-50 + K-Means features,test,0.9655,0.9708,0.965,0.9628,0.1294
