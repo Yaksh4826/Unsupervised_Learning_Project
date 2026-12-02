@@ -8,12 +8,13 @@ Models compared on the shared UMIST split:
   C     MLP on the PCA features + K-Means cluster features
         (one-hot cluster assignment and distance to every centroid)
 
-Only the training and validation sets are used here; the test set is kept
-aside for the final evaluation.
+Training and tuning only use the training and validation sets. The test set
+is used once, by --evaluate, after all settings were fixed on validation.
 
 Run from the repo root:
-    python nn_classifier.py                   # train all models with the chosen settings
+    python nn_classifier.py                   # train + save all models with the chosen settings
     python nn_classifier.py --models A C      # only some of them
+    python nn_classifier.py --evaluate        # score the saved models on the test set, make figures
     python nn_classifier.py --tune mlp cnn    # hyperparameter search on the validation set
     python nn_classifier.py --tune clusters   # do cluster features help? (PCA-10/20/50)
 """
@@ -30,16 +31,28 @@ import pandas as pd
 import keras
 from keras import layers, regularizers
 from sklearn.cluster import KMeans
-from sklearn.metrics import accuracy_score, f1_score, log_loss
+from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score, log_loss,
+                             precision_recall_fscore_support)
+from sklearn.metrics.pairwise import euclidean_distances
 from sklearn.neighbors import KNeighborsClassifier
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SPLITS_PATH = os.path.join(ROOT, "umist_splits.npz")
 PCA_PATH = os.path.join(ROOT, "umist_pca_splits.npz")
 OUT_DIR = os.path.join(ROOT, "outputs", "classifier")
+MODELS_DIR = os.path.join(OUT_DIR, "models")
+FIG_DIR = os.path.join(OUT_DIR, "figures")
 
 RANDOM_STATE = 42
 N_CLASSES = 20
+
+BASELINE_DESCRIPTION = "1-nearest neighbour on PCA-50 (baseline)"
+MODELS = {   # key: (description, name used for the saved model and its files)
+    "A": ("MLP on PCA-50", "A_mlp_pca50"),
+    "B": ("CNN on 112x92 images", "B_cnn_images"),
+    "C": ("MLP on PCA-50 + K-Means features", "C_mlp_pca50_clusters"),
+}
+CENTROIDS_PATH = os.path.join(MODELS_DIR, "C_kmeans_centroids.npy")
 
 # Settings used for the final models (picked with --tune, see outputs/classifier/tuning_*.csv)
 MLP_PARAMS = {"lr": 1e-3, "batch_size": 16, "dropout": 0.5, "l2": 1e-4}
@@ -73,19 +86,19 @@ def load_images(path=SPLITS_PATH):
             d["y_train"], d["y_val"], d["y_test"])
 
 
+def cluster_features(X, centroids):
+    """Describe every image by its nearest centroid (one-hot) and its distance to each centroid."""
+    dist = euclidean_distances(X, centroids)                # (n, k), same as KMeans.transform
+    onehot = np.eye(len(centroids))[dist.argmin(axis=1)]
+    return np.hstack([onehot, dist])
+
+
 def kmeans_features(X_train, X_val, X_test, n_clusters=N_CLASSES):
-    """
-    Fit K-Means on the TRAINING features only, then describe every image by
-    its cluster (one-hot) and its distance to each centroid.
-    """
-    km = KMeans(n_clusters=n_clusters, n_init=10, random_state=RANDOM_STATE).fit(X_train)
-
-    def features(X):
-        dist = km.transform(X)                              # (n, k) distances
-        onehot = np.eye(n_clusters)[dist.argmin(axis=1)]    # nearest centroid
-        return np.hstack([onehot, dist])
-
-    return features(X_train), features(X_val), features(X_test), km
+    """Fit K-Means on the TRAINING features only, then build cluster features for every split."""
+    centroids = KMeans(n_clusters=n_clusters, n_init=10,
+                       random_state=RANDOM_STATE).fit(X_train).cluster_centers_
+    return (cluster_features(X_train, centroids), cluster_features(X_val, centroids),
+            cluster_features(X_test, centroids), centroids)
 
 
 # Models
@@ -188,8 +201,27 @@ def fit_and_score(model, X_train, y_train, X_val, y_val, batch_size=32,
             "history": history.history}
 
 
+def history_path(key):
+    return os.path.join(OUT_DIR, f"history_{MODELS[key][1]}.csv")
+
+
+def save_model_files(key, model, history):
+    """Saved model (.keras), per-epoch training history (.csv) and layer summary (.txt)."""
+    os.makedirs(MODELS_DIR, exist_ok=True)
+    model.save(os.path.join(MODELS_DIR, f"{MODELS[key][1]}.keras"))
+
+    hist = pd.DataFrame(history)
+    hist.insert(0, "epoch", np.arange(1, len(hist) + 1))
+    hist.to_csv(history_path(key), index=False)
+
+    lines = []
+    model.summary(line_length=78, print_fn=lambda text, line_break=True: lines.append(text))
+    with open(os.path.join(OUT_DIR, f"architecture_{MODELS[key][1]}.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def train_final_models(selected):
-    """Train the chosen models with MLP_PARAMS / CNN_PARAMS and compare them on validation."""
+    """Train the chosen models with MLP_PARAMS / CNN_PARAMS, save them and compare them on validation."""
     Xp_train, Xp_val, Xp_test, y_train, y_val, y_test = load_pca_features()
     print(f"PCA features: train {Xp_train.shape}, val {Xp_val.shape}, test {Xp_test.shape}")
     mlp_kwargs = {k: MLP_PARAMS[k] for k in ("dropout", "l2", "lr")}
@@ -201,6 +233,8 @@ def train_final_models(selected):
                "parameters": model.count_params() if model else None}
         row.update({k: v for k, v in scores.items() if k != "history"})
         results.append(row)
+        if model:
+            save_model_files(key, model, scores["history"])
         print(f"\n=== {key}: {description} ===")
         if model:
             print(f"  {model.count_params():,} parameters | stopped after {row['epochs_run']} "
@@ -209,28 +243,30 @@ def train_final_models(selected):
 
     if "1NN" in selected:
         acc, f1 = one_nn_scores(Xp_train, y_train, Xp_val, y_val)
-        report("1-NN", "1-nearest neighbour on PCA-50 (baseline)", Xp_train,
+        report("1-NN", BASELINE_DESCRIPTION, Xp_train,
                scores={"val_accuracy": round(acc, 4), "val_macro_f1": round(f1, 4)})
 
     if "A" in selected:
-        model = build_mlp(Xp_train, name="A_mlp_pca50", **mlp_kwargs)
+        model = build_mlp(Xp_train, name=MODELS["A"][1], **mlp_kwargs)
         scores = fit_and_score(model, Xp_train, y_train, Xp_val, y_val, MLP_PARAMS["batch_size"])
-        report("A", "MLP on PCA-50", Xp_train, model, scores)
+        report("A", MODELS["A"][0], Xp_train, model, scores)
 
     if "B" in selected:
         Xi_train, Xi_val, _, yi_train, yi_val, _ = load_images()
         assert np.array_equal(yi_train, y_train) and np.array_equal(yi_val, y_val), \
             "Image and PCA files must come from the same split"
-        model = build_cnn(Xi_train.shape[1:], name="B_cnn_images", **cnn_kwargs)
+        model = build_cnn(Xi_train.shape[1:], name=MODELS["B"][1], **cnn_kwargs)
         scores = fit_and_score(model, Xi_train, y_train, Xi_val, y_val, CNN_PARAMS["batch_size"])
-        report("B", "CNN on 112x92 images", Xi_train, model, scores)
+        report("B", MODELS["B"][0], Xi_train, model, scores)
 
     if "C" in selected:
-        C_train, C_val, _, _ = kmeans_features(Xp_train, Xp_val, Xp_test)
+        C_train, C_val, _, centroids = kmeans_features(Xp_train, Xp_val, Xp_test)
+        os.makedirs(MODELS_DIR, exist_ok=True)
+        np.save(CENTROIDS_PATH, centroids)          # needed to build the same features at test time
         Xc_train, Xc_val = np.hstack([Xp_train, C_train]), np.hstack([Xp_val, C_val])
-        model = build_mlp(Xc_train, name="C_mlp_pca50_clusters", **mlp_kwargs)
+        model = build_mlp(Xc_train, name=MODELS["C"][1], **mlp_kwargs)
         scores = fit_and_score(model, Xc_train, y_train, Xc_val, y_val, MLP_PARAMS["batch_size"])
-        report("C", "MLP on PCA-50 + K-Means features", Xc_train, model, scores)
+        report("C", MODELS["C"][0], Xc_train, model, scores)
 
     summary = pd.DataFrame(results)
     # 1-NN has no parameters/epochs; nullable ints keep the other rows as whole numbers
@@ -239,6 +275,269 @@ def train_final_models(selected):
     print("\n=== Validation summary ===")
     print(summary.drop(columns="description").to_string(index=False))
     save_csv(summary, "validation_summary.csv")
+
+
+# Final evaluation on the test set
+
+def classification_scores(y_true, y_pred, proba=None):
+    precision, recall, f1, _ = precision_recall_fscore_support(
+        y_true, y_pred, labels=np.arange(N_CLASSES), average="macro", zero_division=0)
+    return {"accuracy": accuracy_score(y_true, y_pred), "macro_precision": precision,
+            "macro_recall": recall, "macro_f1": f1,
+            "cross_entropy": (log_loss(y_true, proba, labels=np.arange(N_CLASSES))
+                              if proba is not None else np.nan)}
+
+
+def load_saved_model(key):
+    path = os.path.join(MODELS_DIR, f"{MODELS[key][1]}.keras")
+    if not os.path.exists(path):
+        raise SystemExit(f"{os.path.relpath(path, ROOT)} not found: run `python nn_classifier.py` "
+                         "first to train and save the models.")
+    return keras.models.load_model(path)
+
+
+def evaluate(selected):
+    """
+    Score the saved models (and the 1-NN baseline) on validation and test, and
+    make the report figures. Nothing is trained or tuned here.
+    """
+    Xp_train, Xp_val, Xp_test, y_train, y_val, y_test = load_pca_features()
+    Xi_train, Xi_val, Xi_test, yi_train, yi_val, yi_test = load_images()
+    assert all(np.array_equal(a, b) for a, b in
+               ((yi_train, y_train), (yi_val, y_val), (yi_test, y_test))), \
+        "Image and PCA files must come from the same split"
+
+    inputs = {"1NN": (Xp_val, Xp_test), "A": (Xp_val, Xp_test), "B": (Xi_val, Xi_test)}
+    if "C" in selected:
+        if not os.path.exists(CENTROIDS_PATH):
+            raise SystemExit(f"{os.path.relpath(CENTROIDS_PATH, ROOT)} not found: "
+                             "run `python nn_classifier.py` first.")
+        centroids = np.load(CENTROIDS_PATH)
+        inputs["C"] = tuple(np.hstack([X, cluster_features(X, centroids)]) for X in (Xp_val, Xp_test))
+
+    rows, test_pred = [], {}
+    for key in selected:
+        X_val, X_test = inputs[key]
+        if key == "1NN":
+            knn = KNeighborsClassifier(n_neighbors=1).fit(Xp_train, y_train)
+            out = {"validation": (knn.predict(X_val), None), "test": (knn.predict(X_test), None)}
+            description = BASELINE_DESCRIPTION
+        else:
+            model = load_saved_model(key)
+            out = {}
+            for split, X in (("validation", X_val), ("test", X_test)):
+                proba = model.predict(X, verbose=0)
+                out[split] = (proba.argmax(axis=1), proba)
+            description = MODELS[key][0]
+        test_pred[key] = out["test"]
+        for split, y in (("validation", y_val), ("test", y_test)):
+            rows.append({"model": "1-NN" if key == "1NN" else key, "description": description,
+                         "split": split, **classification_scores(y, *out[split])})
+
+    results = pd.DataFrame(rows).round(4)
+    print("\n=== Validation and test results ===")
+    print(results.drop(columns="description").to_string(index=False))
+    save_csv(results, "test_results.csv")
+
+    # Every misclassified test image, for every model
+    errors = []
+    for key, (y_pred, proba) in test_pred.items():
+        for i in np.flatnonzero(y_pred != y_test):
+            errors.append({"model": "1-NN" if key == "1NN" else key, "test_index": int(i),
+                           "true_person": int(y_test[i]) + 1, "predicted_person": int(y_pred[i]) + 1,
+                           "confidence": round(float(proba[i].max()), 4) if proba is not None else None})
+    errors = pd.DataFrame(errors, columns=["model", "test_index", "true_person",
+                                           "predicted_person", "confidence"])
+    print(f"\nMisclassified test images: {len(errors)}")
+    if len(errors):
+        print(errors.to_string(index=False))
+    save_csv(errors, "test_errors.csv")
+
+    # The model to present in detail is picked on VALIDATION cross-entropy, not on test
+    nets = [k for k in selected if k in MODELS]
+    if not nets:
+        return
+    val = results[results["split"] == "validation"].set_index("model")
+    best = min(nets, key=lambda k: val.loc[k, "cross_entropy"])
+    y_pred, proba = test_pred[best]
+    print(f"\nModel shown in detail (lowest validation cross-entropy): {best}")
+
+    precision, recall, f1, support = precision_recall_fscore_support(
+        y_test, y_pred, labels=np.arange(N_CLASSES), zero_division=0)
+    per_person = pd.DataFrame({"person": np.arange(1, N_CLASSES + 1), "precision": precision,
+                               "recall": recall, "f1": f1, "test_images": support}).round(4)
+    save_csv(per_person, f"per_person_test_{MODELS[best][1]}.csv")
+
+    accuracy = accuracy_score(y_test, y_pred)
+    plot_training_curves(nets)
+    plot_confusion_matrix(y_test, y_pred,
+                          f"Model {best} ({MODELS[best][0]}): test set, accuracy {accuracy:.1%}",
+                          f"confusion_matrix_test_{MODELS[best][1]}.png")
+    plot_sample_predictions(Xi_test, y_test, y_pred, proba,
+                            f"Model {best} ({MODELS[best][0]}): one test image per person",
+                            f"test_predictions_{MODELS[best][1]}.png")
+    if len(errors):
+        plot_errors(Xi_test, errors, "Misclassified test images (all models)", "test_errors.png")
+
+
+# Figures
+
+INK, INK_2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+TRAIN_COLOR, VAL_COLOR, WRONG_COLOR = "#257de0", "#f47230", "#dc3c3d"
+BLUES = ["#ffffff", "#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]
+
+
+def _pyplot():
+    import matplotlib
+    matplotlib.use("Agg")                   # write files only, never open a window
+    import matplotlib.pyplot as plt
+    return plt
+
+
+def _style_axes(ax):
+    ax.grid(True, color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(AXIS)
+    ax.tick_params(colors=INK_2, labelsize=9)
+
+
+def _save_figure(fig, filename):
+    plt = _pyplot()
+    os.makedirs(FIG_DIR, exist_ok=True)
+    path = os.path.join(FIG_DIR, filename)
+    fig.savefig(path, dpi=150, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    print(f"Saved: {os.path.relpath(path, ROOT)}")
+
+
+def plot_training_curves(keys):
+    """Loss and accuracy per epoch for each trained model; dashed line = restored (best) epoch."""
+    plt = _pyplot()
+    from matplotlib.ticker import FuncFormatter, MaxNLocator, NullFormatter
+
+    keys = [k for k in keys if os.path.exists(history_path(k))]
+    if not keys:
+        return
+    fig, axes = plt.subplots(2, len(keys), figsize=(4.4 * len(keys), 6.2),
+                             squeeze=False, sharex="col")
+    for col, key in enumerate(keys):
+        h = pd.read_csv(history_path(key))
+        best = int(h.loc[h["val_loss"].idxmin(), "epoch"])
+        for row, (metric, label) in enumerate((("loss", "Loss (cross-entropy + L2)"),
+                                                ("accuracy", "Accuracy"))):
+            ax = axes[row, col]
+            _style_axes(ax)
+            ax.plot(h["epoch"], h[metric], color=TRAIN_COLOR, linewidth=1.6, label="Training")
+            ax.plot(h["epoch"], h[f"val_{metric}"], color=VAL_COLOR, linewidth=1.6, label="Validation")
+            ax.axvline(best, color=INK_2, linestyle="--", linewidth=1)
+            ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+            if row == 0:
+                ax.set_yscale("log")
+                ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+                ax.yaxis.set_minor_formatter(NullFormatter())
+                ax.set_title(f"{key}: {MODELS[key][0]}", color=INK, fontsize=10.5, loc="left")
+                ax.text(best, 1.0, f" best epoch {best}", transform=ax.get_xaxis_transform(),
+                        color=INK_2, fontsize=8.5, va="top", ha="left")
+            else:
+                ax.set_ylim(0, 1.02)
+                ax.set_xlabel("Epoch", color=INK_2, fontsize=9)
+            if col == 0:
+                ax.set_ylabel(label, color=INK_2, fontsize=9)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper right", ncol=2, frameon=False, fontsize=9,
+               labelcolor=INK, bbox_to_anchor=(1.0, 1.03))
+    fig.suptitle("Training curves", x=0.01, y=1.02, ha="left", color=INK, fontsize=12)
+    fig.text(0.01, -0.03, "Training values are measured with dropout and augmentation active. "
+             "Early stopping restored the weights of the dashed epoch (lowest validation loss).",
+             color=INK_2, fontsize=8.5)
+    fig.tight_layout()
+    _save_figure(fig, "training_curves.png")
+
+
+def plot_confusion_matrix(y_true, y_pred, title, filename):
+    plt = _pyplot()
+    from matplotlib.colors import LinearSegmentedColormap
+    from matplotlib.patches import Rectangle
+
+    cm = confusion_matrix(y_true, y_pred, labels=np.arange(N_CLASSES))
+    fig, ax = plt.subplots(figsize=(7.4, 6.6))
+    image = ax.imshow(cm, cmap=LinearSegmentedColormap.from_list("blues", BLUES),
+                      vmin=0, vmax=cm.max())
+    for i, j in zip(*np.nonzero(cm)):
+        ax.text(j, i, cm[i, j], ha="center", va="center", fontsize=8,
+                color="white" if cm[i, j] > 0.55 * cm.max() else INK)
+        if i != j:                          # outline the mistakes so they are easy to find
+            ax.add_patch(Rectangle((j - 0.42, i - 0.42), 0.84, 0.84, fill=False,
+                                   edgecolor=WRONG_COLOR, linewidth=2))
+    ticks = np.arange(N_CLASSES)
+    ax.set_xticks(ticks, [str(t + 1) for t in ticks])
+    ax.set_yticks(ticks, [str(t + 1) for t in ticks])
+    ax.set_xticks(ticks[:-1] + 0.5, minor=True)
+    ax.set_yticks(ticks[:-1] + 0.5, minor=True)
+    ax.grid(which="minor", color=GRID, linewidth=0.6)
+    ax.tick_params(which="both", length=0, colors=INK_2, labelsize=8)
+    for spine in ax.spines.values():
+        spine.set_color(AXIS)
+    ax.set_xlabel("Predicted person", color=INK_2, fontsize=9)
+    ax.set_ylabel("True person", color=INK_2, fontsize=9)
+    ax.set_title(title, color=INK, fontsize=10.5, loc="left")
+    bar = fig.colorbar(image, ax=ax, fraction=0.04, pad=0.02)
+    bar.set_label("Test images", color=INK_2, fontsize=9)
+    bar.ax.tick_params(colors=INK_2, labelsize=8)
+    bar.outline.set_edgecolor(AXIS)
+    _save_figure(fig, filename)
+
+
+def _show_face(ax, image, caption, wrong):
+    ax.imshow(image[:, :, 0], cmap="gray")
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.set_title(caption, fontsize=8, color=WRONG_COLOR if wrong else INK)
+    for spine in ax.spines.values():
+        spine.set_visible(wrong)
+        spine.set_color(WRONG_COLOR)
+        spine.set_linewidth(3)
+
+
+def plot_sample_predictions(images, y_true, y_pred, proba, title, filename, ncols=5):
+    """One test image per person; a misclassified image of that person is shown if there is one."""
+    plt = _pyplot()
+    picks = []
+    for person in range(N_CLASSES):
+        idx = np.flatnonzero(y_true == person)
+        wrong = idx[y_pred[idx] != person]
+        picks.append(wrong[0] if len(wrong) else idx[0])
+    nrows = int(np.ceil(len(picks) / ncols))
+    fig, axes = plt.subplots(nrows, ncols, figsize=(1.75 * ncols, 2.45 * nrows), squeeze=False)
+    for ax, i in zip(axes.flat, picks):
+        wrong = y_pred[i] != y_true[i]
+        verdict = "✗ wrong" if wrong else "✓ correct"
+        _show_face(ax, images[i], f"true {y_true[i] + 1} | pred {y_pred[i] + 1}\n"
+                   f"{verdict} ({proba[i].max():.0%})", wrong)
+    for ax in axes.flat[len(picks):]:
+        ax.set_visible(False)
+    fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=10.5)
+    fig.tight_layout()
+    _save_figure(fig, filename)
+
+
+def plot_errors(images, errors, title, filename, ncols=5, max_images=20):
+    plt = _pyplot()
+    errors = errors.head(max_images)
+    nrows = int(np.ceil(len(errors) / ncols))
+    fig, axes = plt.subplots(nrows, ncols, figsize=(1.75 * ncols, 2.45 * nrows), squeeze=False)
+    for ax, e in zip(axes.flat, errors.itertuples()):
+        confidence = "" if pd.isna(e.confidence) else f" ({e.confidence:.0%})"
+        _show_face(ax, images[e.test_index],
+                   f"model {e.model}\ntrue {e.true_person} | pred {e.predicted_person}{confidence}", True)
+    for ax in axes.flat[len(errors):]:
+        ax.set_visible(False)
+    fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=10.5)
+    fig.tight_layout()
+    _save_figure(fig, filename)
 
 
 # Hyperparameter search (validation set only)
@@ -344,9 +643,11 @@ def save_csv(df, filename):
 # Main
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Train / tune the Task 5 classifiers.")
+    parser = argparse.ArgumentParser(description="Train / tune / evaluate the Task 5 classifiers.")
     parser.add_argument("--models", nargs="+", default=["1NN", "A", "B", "C"],
                         choices=["1NN", "A", "B", "C"])
+    parser.add_argument("--evaluate", action="store_true",
+                        help="score the saved models on the test set and make the figures")
     parser.add_argument("--tune", nargs="*", choices=["mlp", "cnn", "clusters"],
                         help="run a validation-set search instead of training the final models")
     parser.add_argument("--jobs", type=int, default=3, help="parallel processes for --tune")
@@ -354,5 +655,7 @@ if __name__ == "__main__":
 
     if args.tune is not None:
         tune(args.tune or ["mlp", "cnn", "clusters"], args.jobs)
+    elif args.evaluate:
+        evaluate(args.models)
     else:
         train_final_models(args.models)
