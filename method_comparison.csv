@@ -1,0 +1,10 @@
+method,val_1NN_acc_%,var_in_50_PCs_%
+none,100.0,88.61
+hist_eq,100.0,86.28
+clahe,100.0,77.09
+stretch,100.0,86.98
+gamma,100.0,87.48
+gaussian,100.0,91.92
+median,100.0,89.97
+tan_triggs,92.94,49.72
+zscore_image,100.0,86.88
