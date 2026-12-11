@@ -1,0 +1,5 @@
+criterion,rule,k
+variance threshold,>= 95%,100
+scree elbow,max distance from end-to-end line,15
+k at 80% / 90% / 99%,cumulative proportion,24 / 55 / 220
+RECOMMENDED,smallest tested k meeting the threshold,100

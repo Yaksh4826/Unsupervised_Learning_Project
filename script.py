@@ -113,12 +113,8 @@ def clean_dataset(images, labels):
     flat = images.reshape(len(images), -1)
 
     # Identify exact duplicates
-    unique_flat, inverse = np.unique(
-        flat,
-        axis=0,
-        return_inverse=True
-    )
-
+    unique_flat, inverse = np.unique(flat, axis=0, return_inverse=True)
+    inverse = inverse.ravel()          
     keep = np.zeros(len(images), dtype=bool)
 
     for group_id in range(len(unique_flat)):
@@ -172,32 +168,30 @@ def scale_pixels(images):
 # 5. DISPLAY SAMPLE IMAGES
 # ============================================================
 
-def display_samples(images, labels):
+def display_samples(images, labels, n_people=10, per_person=5):
 
-    people = np.unique(labels)
+    fig, axes = plt.subplots(
+        n_people, per_person,
+        figsize=(per_person * 1.5, n_people * 1.8)
+    )
 
-    rows = 4
-    cols = 5
+    for p in range(n_people):
 
-    fig, axes = plt.subplots(rows, cols, figsize=(13, 10))
-    axes = axes.flatten()
+        indices = np.where(labels == p)[0]
 
-    rng = np.random.default_rng(RANDOM_STATE)
+        # Evenly spaced picks across the person's images, to cover different poses
+        picks = indices[np.linspace(0, len(indices) - 1, per_person).astype(int)]
 
-    for i, person in enumerate(people):
+        for j, ax in enumerate(axes[p]):
+            ax.imshow(images[picks[j]], cmap="gray")
+            ax.axis("off")
 
-        indices = np.where(labels == person)[0]
-        selected = rng.choice(indices)
+        axes[p][0].set_title(f"Person {p}", fontsize=8, loc="left")
 
-        axes[i].imshow(images[selected], cmap="gray")
-        axes[i].set_title(f"Person {person}")
-        axes[i].axis("off")
-
-    plt.suptitle("Sample Images from UMIST Dataset")
+    plt.suptitle("Sample Images from UMIST Dataset", y=1.0)
     plt.tight_layout()
     plt.savefig("sample_faces.png", dpi=150)
     plt.show()
-
 
 # ============================================================
 # 6. EXPLORATION TECHNIQUE 1
@@ -375,18 +369,28 @@ def normalize_data(X_train, X_val, X_test):
 
     return X_train_scaled, X_val_scaled, X_test_scaled, scaler
 
+def verify_split(y_train, y_val, y_test, X_train_s, X_val_s, X_test_s):
+    print("\n========== SPLIT VERIFICATION ==========")
 
+    n_people = y_train.nunique()
+    assert y_val.nunique() == n_people, "A person is missing from validation"
+    assert y_test.nunique() == n_people, "A person is missing from test"
+    print(f"All {n_people} people appear in train, validation and test.")
+
+    for name, X in [("Train", X_train_s), ("Val", X_val_s), ("Test", X_test_s)]:
+        print(f"{name}: mean={X.mean():+.3f}, std={X.std():.3f}")
 # ============================================================
 # 12. VERIFY AND SAVE DATA
 # ============================================================
-
 def save_data(
     X_train, X_val, X_test,
+    X_train_s, X_val_s, X_test_s,
     y_train, y_val, y_test,
     images, labels,
     height, width,
     scaler
 ):
+    
 
     # Check that the subsets do not overlap
     assert len(set(X_train.index) & set(X_val.index)) == 0
@@ -476,13 +480,17 @@ if __name__ == "__main__":
     # 10. Explore split distribution
     plot_split_distribution(y_train, y_val, y_test)
 
-    # 11. Scale and save
+       # 11. Scale (fit on train only)
+    X_train_s, X_val_s, X_test_s, scaler = normalize_data(X_train, X_val, X_test)
+
+    # 12. Verify and save
+    verify_split(y_train, y_val, y_test, X_train_s, X_val_s, X_test_s)
     save_data(
         X_train, X_val, X_test,
+        X_train_s, X_val_s, X_test_s,
         y_train, y_val, y_test,
         images, labels,
         height, width,
-        None
+        scaler
     )
-
     print("\nPreprocessing completed successfully!")
