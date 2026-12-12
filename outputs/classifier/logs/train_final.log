@@ -1,0 +1,30 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797113623.391582   22176 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797113642.473205   22176 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[2026-12-12 17:14:19] training final models: A, B, C
+Images: train 395, validation 85, test 85 | people (classes): 20 | clusters: 40
+Training images per person: 13 to 34
+120 PCA features: 95.75% of training variance; refit matches the CSV (max abs diff 4.8e-06)
+Nearest-centre rule agrees with the Ward labels on 99.0% of training rows
+
+[2026-12-12 17:14:22] A: MLP on 120 PCA features | input (120,) | 66,693 parameters
+  stopped after 184 epochs (best epoch 159, 19.5 s) | validation accuracy 1.0000 | macro F1 1.0000 | cross-entropy 0.001111
+
+[2026-12-12 17:14:42] B: CNN on 112x92 images | input (112, 92, 1) | 817,460 parameters
+WARNING:tensorflow:5 out of the last 8 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000001C5DB69B060> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:6 out of the last 9 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000001C5DBAF5760> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+  stopped after 300 epochs (best epoch 300, 1212.2 s) | validation accuracy 1.0000 | macro F1 1.0000 | cross-entropy 0.000024
+
+[2026-12-12 17:34:55] C: MLP on 120 PCA + cluster-centre distances | input (160,) | 77,013 parameters
+  stopped after 189 epochs (best epoch 164, 23.0 s) | validation accuracy 1.0000 | macro F1 1.0000 | cross-entropy 0.002210
+
+=== Validation summary ===
+      model  input_shape  val_accuracy  val_macro_f1  parameters  epochs_run  best_epoch  val_cross_entropy  train_seconds  selected
+   1-NN PCA       (120,)           1.0           1.0        <NA>        <NA>        <NA>                NaN            NaN     False
+1-NN pixels     (10304,)           1.0           1.0        <NA>        <NA>        <NA>                NaN            NaN     False
+          A       (120,)           1.0           1.0       66693         184         159           0.001111           19.5     False
+          B (112, 92, 1)           1.0           1.0      817460         300         300           0.000024         1212.2      True
+          C       (160,)           1.0           1.0       77013         189         164           0.002210           23.0     False
+Saved: outputs\classifier\validation_summary.csv
+[2026-12-12 17:35:18] done

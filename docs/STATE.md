@@ -4,6 +4,38 @@ Newest entry first. Every number states when it was measured and on what data.
 
 ---
 
+## 2026-12-12 17:40 EST: final models trained; final model selected on validation (before any test use)
+
+**What changed**
+- A, B, C trained with the fixed settings and saved (`outputs/classifier/models/`, without optimizer state:
+  A 293,001 B, B 3,357,924 B, C 334,290 B). Histories, layer summaries, `validation_summary.csv`,
+  log `outputs/classifier/logs/train_final.log`.
+- Selected model: **B (CNN)**, lowest validation cross-entropy. Recorded in `validation_summary.csv`
+  (`selected` column) before the test set was used.
+
+**Numbers** (validation set, 85 images; run 2026-12-12 17:14:19–17:35:18 EST, detached process 31816, no restart)
+
+| Model | Inputs | Parameters | Epochs run (best) | Val accuracy | Val macro F1 | Val cross-entropy | Train s |
+|---|---|---|---|---|---|---|---|
+| 1-NN PCA | 120 | 0 | n/a | 1.0 | 1.0 | n/a | n/a |
+| 1-NN pixels | 10,304 | 0 | n/a | 1.0 | 1.0 | n/a | n/a |
+| A: MLP, 120 PCA | 120 | 66,693 | 184 (159) | 1.0 | 1.0 | 0.001111 | 19.5 |
+| B: CNN, images | 112x92x1 | 817,460 | 300 (300) | 1.0 | 1.0 | 0.000024 | 1212.2 |
+| C: MLP, 120 PCA + 40 centre distances | 160 | 77,013 | 189 (164) | 1.0 | 1.0 | 0.002210 | 23.0 |
+
+- Reproducibility: A, B and C reproduce their seed-42 tuning runs exactly (0.001111, 0.000024, 0.002210 and
+  the same epochs).
+- C (seed 42) is above A here, although distances had the lowest MEAN over 3 seeds in the ablation
+  (0.001372 vs 0.003405): with every validation image already correct, these differences are seed noise.
+
+**Open**
+- `--evaluate` (the one test-set use), write-up, push, draft PR.
+
+**Do NOT do next**
+- Do not retrain or change any setting after `--evaluate` has run.
+
+---
+
 ## 2026-12-12 17:15 EST: CNN hyperparameter search done
 
 **What changed**
