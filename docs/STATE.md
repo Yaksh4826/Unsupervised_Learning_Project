@@ -4,6 +4,29 @@ Newest entry first. Every number states when it was measured and on what data.
 
 ---
 
+## 2026-12-12 17:50 EST: branch pushed, draft PR #6 opened (handoff)
+
+**What changed**
+- `aboud/nn-classifier-v2` pushed to `origin`; draft PR #6 to `main`:
+  https://github.com/Yaksh4826/Unsupervised_Learning_Project/pull/6
+  (32 files added, 0 existing files changed; all commits by aboudElzubair; base `main` @ 4e410ba, unchanged
+  since the branch was created).
+- Before pushing, the wording of two lines in this file was changed in the unpushed checkpoint commits (text
+  only, no number changed); the branch history was rewritten locally for that, never on the remote.
+
+**Numbers**: none new. Final test results are in the 17:40 entry (measured 17:35:45–17:35:51 EST).
+
+**Open**
+- Team review of PR #6; copying `docs/Section5_NN_Classifier.md` into the group report; presentation slides.
+- Old draft PR #2 (previous split) is still open; whether to close it is the author's decision.
+
+**Do NOT do next**
+- Do not merge PR #6 or mark it ready for review without the author's go-ahead.
+- Do not run `--evaluate` again or retrain and report new test numbers.
+- Do not quote the old PR #2 numbers (402/86/87 split) anywhere in the report.
+
+---
+
 ## 2026-12-12 17:45 EST: Section 5 write-up added
 
 **What changed**
