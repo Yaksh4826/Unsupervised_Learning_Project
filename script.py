@@ -541,6 +541,7 @@ class KerasAutoencoder(BaseEstimator, TransformerMixin):
             loss="mse"
         )
 
+        
         self.autoencoder_.fit(
             X,
             X,
