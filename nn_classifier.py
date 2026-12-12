@@ -19,8 +19,9 @@ Models:
   1-NN  nearest-neighbour baselines, no training: on the 120 PCA features and on raw pixels
   A     MLP on the 120 PCA features
   B     CNN on the 112x92 face images
-  C     MLP on the 120 PCA features + cluster features
-        (one-hot cluster assignment and distance to each of the 40 cluster centres)
+  C     MLP on the 120 PCA features + cluster features: the distance to each of the
+        40 cluster centres (--tune clusters compared one-hot cluster assignment,
+        distances and both on validation; distances alone were best)
 
 Training and tuning only use the training and validation sets. The test set is used once,
 by --evaluate, after every setting was fixed on validation; a second --evaluate refuses to run.
@@ -101,7 +102,7 @@ PATIENCE = 25
 MODELS = {   # key: (description, name used for the saved model and its files)
     "A": ("MLP on 120 PCA features", "A_mlp_pca120"),
     "B": ("CNN on 112x92 images", "B_cnn_images"),
-    "C": ("MLP on 120 PCA + cluster features", "C_mlp_pca120_clusters"),
+    "C": ("MLP on 120 PCA + cluster-centre distances", "C_mlp_pca120_clusters"),
 }
 BASELINES = {   # key: (description, input features)
     "1-NN PCA": ("1-NN on 120 PCA features (baseline)", "pca"),
@@ -113,6 +114,11 @@ BASELINES = {   # key: (description, input features)
 # settings, so the only difference between A and C is the cluster features.
 MLP_PARAMS = {"lr": 1e-3, "batch_size": 32, "dropout": 0.5, "l2": 0.0}     # --tune mlp, 2026-12-12
 CNN_PARAMS = {"lr": 3e-4, "batch_size": 32, "dropout": 0.3, "l2": 1e-4, "augment": True}
+# Cluster features given to model C: "onehot" (cluster assignment), "distances" (distance to
+# every cluster centre) or "both". Picked with --tune clusters (cluster_features_summary.csv):
+# with all 120 PCA features, distances gave the lowest mean validation cross-entropy over
+# 3 seeds, and the one-hot assignment made results worse at every PCA size tried.
+C_CLUSTER_FEATURES = "distances"                                            # --tune clusters, 2026-12-12
 
 # Search spaces for --tune
 MLP_GRID = {"lr": [1e-3, 3e-4], "batch_size": [16, 32], "dropout": [0.3, 0.5], "l2": [0.0, 1e-4]}
@@ -231,7 +237,7 @@ def model_inputs(data, key, split):
     if key == "B":
         return images(data, split)
     if key == "C":
-        return mlp_inputs(data, split, cluster_set="both")
+        return mlp_inputs(data, split, cluster_set=C_CLUSTER_FEATURES)
     raise ValueError(key)
 
 

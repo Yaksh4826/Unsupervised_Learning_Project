@@ -4,6 +4,43 @@ Newest entry first. Every number states when it was measured and on what data.
 
 ---
 
+## 2026-12-12 16:05 EST: cluster-feature ablation done; model C input chosen
+
+**What changed**
+- `--tune clusters`: the tuned MLP (`MLP_PARAMS`) on the first 10 / 20 / 120 PCA features, with no cluster
+  features, one-hot cluster assignment (40), distances to the 40 cluster centres (40), or both (80);
+  3 seeds (42, 7, 123) each = 36 runs. Results: `outputs/classifier/cluster_features_runs.csv`,
+  `outputs/classifier/cluster_features_summary.csv`.
+- Model C changed from "one-hot + distances" to "distances only" (`C_CLUSTER_FEATURES = "distances"`), chosen
+  on validation before any test use: lowest mean validation cross-entropy at 120 PCA features.
+
+**Numbers** (validation set, 85 images, mean over 3 seeds; runs 2026-12-12 15:15:30–15:41:43 EST in
+process 31404, no restart. A low-memory safeguard stopped only a separate waiting task at ~15:25, not
+this process.)
+
+| PCA features | Cluster features | Val accuracy | Val cross-entropy (mean ± std) | 1-NN val accuracy |
+|---|---|---|---|---|
+| 10 | none | 0.9647 | 0.082987 ± 0.014255 | 0.9412 |
+| 10 | one-hot | 0.9412 | 0.159660 ± 0.027127 | 0.9412 |
+| 10 | distances | 0.9961 | 0.012692 ± 0.008263 | 0.9412 |
+| 10 | both | 0.9882 | 0.030505 ± 0.014912 | 0.9412 |
+| 20 | none | 0.9921 | 0.016959 ± 0.012645 | 0.9647 |
+| 20 | one-hot | 0.9726 | 0.095322 ± 0.028601 | 0.9647 |
+| 20 | distances | 1.0000 | 0.010959 ± 0.002768 | 0.9647 |
+| 20 | both | 0.9725 | 0.056630 ± 0.013794 | 0.9647 |
+| 120 | none | 1.0000 | 0.003405 ± 0.003907 | 1.0000 |
+| 120 | one-hot | 0.9961 | 0.009349 ± 0.011437 | 1.0000 |
+| 120 | distances | 1.0000 | 0.001372 ± 0.000726 | 1.0000 |
+| 120 | both | 1.0000 | 0.004904 ± 0.004612 | 1.0000 |
+
+**Open**
+- CNN search (8 settings) running in process 31404 since ~15:42; then set `CNN_PARAMS`, train, evaluate once.
+
+**Do NOT do next**
+- Do not change `C_CLUSTER_FEATURES` or `MLP_PARAMS` after seeing test results.
+
+---
+
 ## 2026-12-12 15:20 EST: MLP hyperparameter search done
 
 **What changed**
