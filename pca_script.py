@@ -589,4 +589,95 @@ if __name__ == "__main__":
 
     print("\nClustering experiments completed successfully!")
 
+    import os
+    import numpy as np
+    import pandas as pd
+    import matplotlib.pyplot as plt
+
+    from sklearn.cluster import AgglomerativeClustering
+    from scipy.cluster.hierarchy import dendrogram, linkage
+
+
+    # 1. Generate hierarchical linkage matrix using training data
+    print("\n========== HIERARCHICAL LINKAGE ==========")
+
+    linked = linkage(
+    X_train_pca,
+    method="ward",
+    metric="euclidean"
+)
+
+
+# 2. Plot dendrogram
+    plt.figure(figsize=(14, 7))
+
+    dendrogram(
+    linked,
+    truncate_mode="lastp",
+    p=40,
+    show_leaf_counts=True
+)
+
+    plt.title("UMIST Hierarchical Clustering Dendrogram")
+    plt.xlabel("Cluster Groups")
+    plt.ylabel("Ward Linkage Distance")
+    plt.tight_layout()
+    plt.show()
+
+
+# 3. Apply selected hierarchical configuration
+    print("\n========== FINAL HIERARCHICAL CLUSTERING ==========")
+
+    hc_model = AgglomerativeClustering(
+    n_clusters=40,
+    linkage="ward",
+    metric="euclidean"
+)
+
+    train_labels = hc_model.fit_predict(X_train_pca)
+
+    print("Number of clusters:", len(np.unique(train_labels)))
+    print("Training samples:", len(train_labels))
+
+
+# 4. Inspect cluster distribution
+    cluster_distribution = pd.Series(
+    train_labels
+).value_counts().sort_index()
+
+    print("\nCluster Distribution:")
+    print(cluster_distribution)
+
+
+# 5. Create training dataframe
+    feature_columns = [
+    f"PC_{i + 1}" for i in range(X_train_pca.shape[1])
+]
+
+    train_df = pd.DataFrame(
+    X_train_pca,
+    columns=feature_columns
+)
+
+    train_df["cluster_label"] = train_labels
+
+
+# 6. Save clustered training dataset
+    os.makedirs("data", exist_ok=True)
+
+    output_path = os.path.join(
+    "data",
+    "umist_hierarchical_clustered_train.csv"
+)
+
+    train_df.to_csv(output_path, index=False)
+
+    print("\n========== DATASET EXPORTED ==========")
+    print("File:", output_path)
+    print("Shape:", train_df.shape)
+
+    print("\nDataset Preview:")
+    print(train_df.head())
+
+
 
