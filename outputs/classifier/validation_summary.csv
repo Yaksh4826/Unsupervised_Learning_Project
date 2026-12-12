@@ -1,0 +1,6 @@
+model,description,input_shape,val_accuracy,val_macro_f1,parameters,epochs_run,best_epoch,val_cross_entropy,train_seconds,selected
+1-NN PCA,1-NN on 120 PCA features (baseline),"(120,)",1.0,1.0,,,,,,False
+1-NN pixels,1-NN on raw pixels (baseline),"(10304,)",1.0,1.0,,,,,,False
+A,MLP on 120 PCA features,"(120,)",1.0,1.0,66693,184,159,0.001111,19.5,False
+B,CNN on 112x92 images,"(112, 92, 1)",1.0,1.0,817460,300,300,2.4e-05,1212.2,True
+C,MLP on 120 PCA + cluster-centre distances,"(160,)",1.0,1.0,77013,189,164,0.00221,23.0,False
