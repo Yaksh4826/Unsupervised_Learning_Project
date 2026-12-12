@@ -4,6 +4,32 @@ Newest entry first. Every number states when it was measured and on what data.
 
 ---
 
+## 2026-12-12 15:20 EST: MLP hyperparameter search done
+
+**What changed**
+- `--tune mlp` ran 16 settings (lr {1e-3, 3e-4} x batch {16, 32} x dropout {0.3, 0.5} x L2 {0, 1e-4}) on the
+  120 PCA features. Results: `outputs/classifier/tuning_mlp.csv`, log `outputs/classifier/logs/tune_mlp.log`.
+- `MLP_PARAMS` set to the best setting: lr 1e-3, batch 32, dropout 0.5, L2 0 (also used by model C).
+
+**Numbers** (validation set, 85 images; run 2026-12-12 14:52:28–15:14:48 EST, one process, no restarts)
+
+| Item | Value |
+|---|---|
+| Validation accuracy | 1.0 (85/85) for all 16 settings |
+| Best validation cross-entropy | 0.001111 (lr 1e-3, batch 32, dropout 0.5, L2 0; best epoch 159 of 184) |
+| Worst validation cross-entropy | 0.010608 (lr 3e-4, batch 32, dropout 0.3, L2 1e-4) |
+| Runs that reached the 300-epoch cap | 9 of 16 (mostly lr 3e-4) |
+| CSV vs `apply_pca` refit, max abs diff | 4.8e-06 |
+
+**Open**
+- `--tune clusters cnn` (cluster-feature ablation, then the 8-setting CNN search), set `CNN_PARAMS`, train,
+  evaluate once, write-up.
+
+**Do NOT do next**
+- Do not change `MLP_PARAMS` after seeing any later result; do not run `--evaluate` yet.
+
+---
+
 ## 2026-12-12 14:55 EST: classifier script adapted to the new data (not yet tuned)
 
 **What changed**

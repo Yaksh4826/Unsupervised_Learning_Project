@@ -111,7 +111,7 @@ BASELINES = {   # key: (description, input features)
 # Settings used for the final models, picked with --tune on the validation set
 # (see outputs/classifier/tuning_mlp.csv and tuning_cnn.csv). Model C uses model A's
 # settings, so the only difference between A and C is the cluster features.
-MLP_PARAMS = {"lr": 1e-3, "batch_size": 16, "dropout": 0.5, "l2": 1e-4}
+MLP_PARAMS = {"lr": 1e-3, "batch_size": 32, "dropout": 0.5, "l2": 0.0}     # --tune mlp, 2026-12-12
 CNN_PARAMS = {"lr": 3e-4, "batch_size": 32, "dropout": 0.3, "l2": 1e-4, "augment": True}
 
 # Search spaces for --tune

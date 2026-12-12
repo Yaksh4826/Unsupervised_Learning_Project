@@ -1,0 +1,48 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797105142.777125   10860 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797105144.677358   10860 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[2026-12-12 14:52:28] tuning: mlp
+Images: train 395, validation 85, test 85 | people (classes): 20 | clusters: 40
+Training images per person: 13 to 34
+120 PCA features: 95.75% of training variance; refit matches the CSV (max abs diff 4.8e-06)
+Nearest-centre rule agrees with the Ward labels on 99.0% of training rows
+
+=== MLP search on the 120 PCA features: 16 settings ===
+  [2026-12-12 14:53:27] [1/16] {'lr': 0.001, 'batch_size': 16, 'dropout': 0.3, 'l2': 0.0, 'best_epoch': 80, 'val_cross_entropy': 0.002157, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 52.7}
+  [2026-12-12 14:55:43] [2/16] {'lr': 0.001, 'batch_size': 16, 'dropout': 0.3, 'l2': 0.0001, 'best_epoch': 300, 'val_cross_entropy': 0.003123, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 135.8}
+WARNING:tensorflow:5 out of the last 7 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000001E0081053A0> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:6 out of the last 9 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000001E0081053A0> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+  [2026-12-12 14:56:33] [3/16] {'lr': 0.001, 'batch_size': 16, 'dropout': 0.5, 'l2': 0.0, 'best_epoch': 73, 'val_cross_entropy': 0.001405, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 49.6}
+  [2026-12-12 14:57:19] [4/16] {'lr': 0.001, 'batch_size': 16, 'dropout': 0.5, 'l2': 0.0001, 'best_epoch': 73, 'val_cross_entropy': 0.001786, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 46.0}
+  [2026-12-12 14:58:29] [5/16] {'lr': 0.001, 'batch_size': 32, 'dropout': 0.3, 'l2': 0.0, 'best_epoch': 174, 'val_cross_entropy': 0.001977, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 70.5}
+  [2026-12-12 15:00:14] [6/16] {'lr': 0.001, 'batch_size': 32, 'dropout': 0.3, 'l2': 0.0001, 'best_epoch': 293, 'val_cross_entropy': 0.005241, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 104.7}
+  [2026-12-12 15:01:15] [7/16] {'lr': 0.001, 'batch_size': 32, 'dropout': 0.5, 'l2': 0.0, 'best_epoch': 159, 'val_cross_entropy': 0.001111, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 60.5}
+  [2026-12-12 15:02:12] [8/16] {'lr': 0.001, 'batch_size': 32, 'dropout': 0.5, 'l2': 0.0001, 'best_epoch': 159, 'val_cross_entropy': 0.0015, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 56.7}
+  [2026-12-12 15:04:03] [9/16] {'lr': 0.0003, 'batch_size': 16, 'dropout': 0.3, 'l2': 0.0, 'best_epoch': 278, 'val_cross_entropy': 0.002015, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 111.5}
+  [2026-12-12 15:05:55] [10/16] {'lr': 0.0003, 'batch_size': 16, 'dropout': 0.3, 'l2': 0.0001, 'best_epoch': 298, 'val_cross_entropy': 0.006889, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 111.1}
+  [2026-12-12 15:07:48] [11/16] {'lr': 0.0003, 'batch_size': 16, 'dropout': 0.5, 'l2': 0.0, 'best_epoch': 292, 'val_cross_entropy': 0.001146, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 113.6}
+  [2026-12-12 15:09:38] [12/16] {'lr': 0.0003, 'batch_size': 16, 'dropout': 0.5, 'l2': 0.0001, 'best_epoch': 300, 'val_cross_entropy': 0.001853, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 109.8}
+  [2026-12-12 15:10:40] [13/16] {'lr': 0.0003, 'batch_size': 32, 'dropout': 0.3, 'l2': 0.0, 'best_epoch': 177, 'val_cross_entropy': 0.009575, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 61.1}
+  [2026-12-12 15:11:48] [14/16] {'lr': 0.0003, 'batch_size': 32, 'dropout': 0.3, 'l2': 0.0001, 'best_epoch': 177, 'val_cross_entropy': 0.010608, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 68.6}
+  [2026-12-12 15:13:17] [15/16] {'lr': 0.0003, 'batch_size': 32, 'dropout': 0.5, 'l2': 0.0, 'best_epoch': 300, 'val_cross_entropy': 0.003238, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 88.1}
+  [2026-12-12 15:14:48] [16/16] {'lr': 0.0003, 'batch_size': 32, 'dropout': 0.5, 'l2': 0.0001, 'best_epoch': 300, 'val_cross_entropy': 0.003731, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 90.9}
+    lr  batch_size  dropout     l2  n_inputs  parameters  epochs_run  best_epoch  val_cross_entropy  val_accuracy  val_macro_f1  train_seconds
+0.0010          32      0.5 0.0000       120       66693         184         159           0.001111           1.0           1.0           60.5
+0.0003          16      0.5 0.0000       120       66693         300         292           0.001146           1.0           1.0          113.6
+0.0010          16      0.5 0.0000       120       66693          98          73           0.001405           1.0           1.0           49.6
+0.0010          32      0.5 0.0001       120       66693         184         159           0.001500           1.0           1.0           56.7
+0.0010          16      0.5 0.0001       120       66693          98          73           0.001786           1.0           1.0           46.0
+0.0003          16      0.5 0.0001       120       66693         300         300           0.001853           1.0           1.0          109.8
+0.0010          32      0.3 0.0000       120       66693         199         174           0.001977           1.0           1.0           70.5
+0.0003          16      0.3 0.0000       120       66693         300         278           0.002015           1.0           1.0          111.5
+0.0010          16      0.3 0.0000       120       66693         105          80           0.002157           1.0           1.0           52.7
+0.0010          16      0.3 0.0001       120       66693         300         300           0.003123           1.0           1.0          135.8
+0.0003          32      0.5 0.0000       120       66693         300         300           0.003238           1.0           1.0           88.1
+0.0003          32      0.5 0.0001       120       66693         300         300           0.003731           1.0           1.0           90.9
+0.0010          32      0.3 0.0001       120       66693         300         293           0.005241           1.0           1.0          104.7
+0.0003          16      0.3 0.0001       120       66693         300         298           0.006889           1.0           1.0          111.1
+0.0003          32      0.3 0.0000       120       66693         202         177           0.009575           1.0           1.0           61.1
+0.0003          32      0.3 0.0001       120       66693         202         177           0.010608           1.0           1.0           68.6
+Saved: outputs\classifier\tuning_mlp.csv
+[2026-12-12 15:14:48] done
