@@ -20,6 +20,10 @@ Entry times are the times of the matching commits (corrected 17:43; some heading
 **Open**
 - Team review of PR #6; copying `docs/Section5_NN_Classifier.md` into the group report; presentation slides.
 - Old draft PR #2 (previous split) is still open; whether to close it is the author's decision.
+- 17:46: two sentences in the write-up's training-curves paragraph corrected after re-checking the history CSVs
+  (CNN validation accuracy dips to 81/85 after first reaching 100%, not "one image"; for C, training loss is above
+  validation loss in 71 of 104 epochs, not always). The other derived claims were checked against the data and hold
+  (27 of 40 clusters hold one person; each person spans 2 to 5 clusters; PC1/PC120 std ratio 19.4).
 
 **Do NOT do next**
 - Do not merge PR #6 or mark it ready for review without the author's go-ahead.

@@ -150,9 +150,9 @@ Validation set, mean over the seeds:
 ![Training curves](../outputs/classifier/figures/training_curves.png)
 
 How to read the curves:
-- First epoch with 100% validation accuracy: A at epoch 19 (it never drops below 100% afterwards), the CNN at epoch 15 (with occasional one-image dips later), and C at epoch 85.
+- First epoch with 100% validation accuracy: A at epoch 19 (it never drops below 100% afterwards), the CNN at epoch 15 (later epochs sometimes dip, at worst to 81/85), and C at epoch 85 (later dips of at most one image).
 - After that, early stopping keeps the epoch with the lowest validation loss: epoch 159 for A, 300 for B and 164 for C.
-- The training curves are measured with dropout (and, for the CNN, augmentation) switched on. That is why the training loss sits above the validation loss.
+- The training curves are measured with dropout (and, for the CNN, augmentation and the L2 penalty) switched on. That is why the training loss is usually above the validation loss: after the first 100% epoch it is higher in 164 of 165 epochs for A, 267 of 285 for the CNN and 71 of 104 for C.
 
 **Final model selection, on validation only.** The CNN (B) had the lowest validation cross-entropy
 (0.000024, against 0.001111 for A and 0.002210 for C), so it was chosen before the test set was used.
