@@ -1,10 +1,11 @@
 # Section 5 (Neural Network Classifier): working state
 
 Newest entry first. Every number states when it was measured and on what data.
+Entry times are the times of the matching commits (corrected 17:43; some headings were first written a few minutes off).
 
 ---
 
-## 2026-12-12 17:50 EST: branch pushed, draft PR #6 opened (handoff)
+## 2026-12-12 17:42 EST: branch pushed, draft PR #6 opened (handoff)
 
 **What changed**
 - `aboud/nn-classifier-v2` pushed to `origin`; draft PR #6 to `main`:
@@ -14,7 +15,7 @@ Newest entry first. Every number states when it was measured and on what data.
 - Before pushing, the wording of two lines in this file was changed in the unpushed checkpoint commits (text
   only, no number changed); the branch history was rewritten locally for that, never on the remote.
 
-**Numbers**: none new. Final test results are in the 17:40 entry (measured 17:35:45–17:35:51 EST).
+**Numbers**: none new. Final test results are in the 17:38 entry (measured 17:35:45–17:35:51 EST).
 
 **Open**
 - Team review of PR #6; copying `docs/Section5_NN_Classifier.md` into the group report; presentation slides.
@@ -27,15 +28,15 @@ Newest entry first. Every number states when it was measured and on what data.
 
 ---
 
-## 2026-12-12 17:45 EST: Section 5 write-up added
+## 2026-12-12 17:41 EST: Section 5 write-up added
 
 **What changed**
 - `docs/Section5_NN_Classifier.md`: the Section 5 report text (data, architecture, rationale, tuning tables,
   cluster-feature study, validation/test metrics, sample predictions, baseline comparison, insights,
   limitations). Every number comes from the 2026-12-12 run's CSVs in `outputs/classifier/` (tables
   generated from the CSVs, summary claims re-checked against them).
-- Corrections made while checking: the 15:20 entry said 9 of 16 MLP runs hit the 300-epoch cap (correct: 8);
-  the 17:15 entry said augmentation helped in 2 of 4 CNN pairs (correct: 3 of 4). Both fixed in place and marked.
+- Corrections made while checking: the 15:15 entry said 9 of 16 MLP runs hit the 300-epoch cap (correct: 8);
+  the 17:13 entry said augmentation helped in 2 of 4 CNN pairs (correct: 3 of 4). Both fixed in place and marked.
 
 **Numbers**: none new; see the entries below.
 
@@ -48,7 +49,7 @@ Newest entry first. Every number states when it was measured and on what data.
 
 ---
 
-## 2026-12-12 17:40 EST: test set evaluated (once)
+## 2026-12-12 17:38 EST: test set evaluated (once)
 
 **What changed**
 - `--evaluate` ran once, 2026-12-12 17:35:45–17:35:51 EST (log `outputs/classifier/logs/evaluate.log`):
@@ -82,7 +83,7 @@ Newest entry first. Every number states when it was measured and on what data.
 
 ---
 
-## 2026-12-12 17:40 EST: final models trained; final model selected on validation (before any test use)
+## 2026-12-12 17:35 EST: final models trained; final model selected on validation (before any test use)
 
 **What changed**
 - A, B, C trained with the fixed settings and saved (`outputs/classifier/models/`, without optimizer state:
@@ -114,7 +115,7 @@ Newest entry first. Every number states when it was measured and on what data.
 
 ---
 
-## 2026-12-12 17:15 EST: CNN hyperparameter search done
+## 2026-12-12 17:13 EST: CNN hyperparameter search done
 
 **What changed**
 - `--tune cnn`: 8 settings (lr {1e-3, 3e-4} x dropout {0.3, 0.5} x augmentation {on, off}; batch 32, L2 1e-4).
@@ -139,7 +140,7 @@ time, no restart; only the separate waiting task was stopped by a low-memory saf
 - The chosen setting reached the 300-epoch cap (still improving). The cap stays at 300: it was the same for
   every setting, and raising it now would be an untested change.
 - Augmentation lowered validation cross-entropy in 3 of 4 lr/dropout pairs and raised it only at lr 1e-3 / dropout 0.5
-  [corrected 17:45; first written as "2 of 4"].
+  [corrected 17:41; first written as "2 of 4"].
 
 **Open**
 - Train A, B, C with the fixed settings; evaluate on the test set once; write-up; push; draft PR.
@@ -149,7 +150,7 @@ time, no restart; only the separate waiting task was stopped by a low-memory saf
 
 ---
 
-## 2026-12-12 16:05 EST: cluster-feature ablation done; model C input chosen
+## 2026-12-12 15:59 EST: cluster-feature ablation done; model C input chosen
 
 **What changed**
 - `--tune clusters`: the tuned MLP (`MLP_PARAMS`) on the first 10 / 20 / 120 PCA features, with no cluster
@@ -186,7 +187,7 @@ this process.)
 
 ---
 
-## 2026-12-12 15:20 EST: MLP hyperparameter search done
+## 2026-12-12 15:15 EST: MLP hyperparameter search done
 
 **What changed**
 - `--tune mlp` ran 16 settings (lr {1e-3, 3e-4} x batch {16, 32} x dropout {0.3, 0.5} x L2 {0, 1e-4}) on the
@@ -200,7 +201,7 @@ this process.)
 | Validation accuracy | 1.0 (85/85) for all 16 settings |
 | Best validation cross-entropy | 0.001111 (lr 1e-3, batch 32, dropout 0.5, L2 0; best epoch 159 of 184) |
 | Worst validation cross-entropy | 0.010608 (lr 3e-4, batch 32, dropout 0.3, L2 1e-4) |
-| Runs that reached the 300-epoch cap | 8 of 16 (6 of the 8 lr 3e-4 runs) [corrected 17:45; first written as 9] |
+| Runs that reached the 300-epoch cap | 8 of 16 (6 of the 8 lr 3e-4 runs) [corrected 17:41; first written as 9] |
 | CSV vs `apply_pca` refit, max abs diff | 4.8e-06 |
 
 **Open**
@@ -212,7 +213,7 @@ this process.)
 
 ---
 
-## 2026-12-12 14:55 EST: classifier script adapted to the new data (not yet tuned)
+## 2026-12-12 14:52 EST: classifier script adapted to the new data (not yet tuned)
 
 **What changed**
 - `nn_classifier.py` rebuilt from the old script for the new data: person ID target, number of classes read
@@ -239,7 +240,7 @@ this process.)
 
 ---
 
-## 2026-12-12 14:40 EST: data and pipeline inspected; target chosen
+## 2026-12-12 14:37 EST: data and pipeline inspected; target chosen
 
 **What changed**
 - New branch `aboud/nn-classifier-v2` created from `main` at `4e410ba` (Yaksh's refactor + `data/umist_hierarchical_clustered_train.csv`).
