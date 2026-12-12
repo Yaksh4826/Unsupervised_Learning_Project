@@ -113,7 +113,8 @@ BASELINES = {   # key: (description, input features)
 # (see outputs/classifier/tuning_mlp.csv and tuning_cnn.csv). Model C uses model A's
 # settings, so the only difference between A and C is the cluster features.
 MLP_PARAMS = {"lr": 1e-3, "batch_size": 32, "dropout": 0.5, "l2": 0.0}     # --tune mlp, 2026-12-12
-CNN_PARAMS = {"lr": 3e-4, "batch_size": 32, "dropout": 0.3, "l2": 1e-4, "augment": True}
+CNN_PARAMS = {"lr": 3e-4, "batch_size": 32, "dropout": 0.3, "l2": 1e-4,
+              "augment": True}                                              # --tune cnn, 2026-12-12
 # Cluster features given to model C: "onehot" (cluster assignment), "distances" (distance to
 # every cluster centre) or "both". Picked with --tune clusters (cluster_features_summary.csv):
 # with all 120 PCA features, distances gave the lowest mean validation cross-entropy over

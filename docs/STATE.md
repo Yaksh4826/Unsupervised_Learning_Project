@@ -4,6 +4,40 @@ Newest entry first. Every number states when it was measured and on what data.
 
 ---
 
+## 2026-12-12 17:15 EST: CNN hyperparameter search done
+
+**What changed**
+- `--tune cnn`: 8 settings (lr {1e-3, 3e-4} x dropout {0.3, 0.5} x augmentation {on, off}; batch 32, L2 1e-4).
+  Results: `outputs/classifier/tuning_cnn.csv`; log of the cluster + CNN searches:
+  `outputs/classifier/logs/tune_clusters_cnn.log`.
+- `CNN_PARAMS` = lr 3e-4, batch 32, dropout 0.3, L2 1e-4, augmentation on (lowest validation cross-entropy).
+
+**Numbers** (validation set, 85 images; runs 2026-12-12 15:41:43–17:12:58 EST in process 31404, one CNN at a
+time, no restart; only the separate waiting task was stopped by a low-memory safeguard)
+
+| lr | Dropout | Augmentation | Epochs run | Best epoch | Val accuracy | Val cross-entropy | Seconds |
+|---|---|---|---|---|---|---|---|
+| 3e-4 | 0.3 | on | 300 | 300 | 1.0 | 0.000024 | 1249.4 |
+| 1e-3 | 0.5 | off | 81 | 56 | 1.0 | 0.000174 | 320.6 |
+| 3e-4 | 0.3 | off | 209 | 184 | 1.0 | 0.000225 | 888.8 |
+| 1e-3 | 0.3 | on | 147 | 122 | 1.0 | 0.000258 | 1120.3 |
+| 3e-4 | 0.5 | on | 153 | 128 | 1.0 | 0.000304 | 719.8 |
+| 1e-3 | 0.3 | off | 58 | 33 | 1.0 | 0.000429 | 228.0 |
+| 3e-4 | 0.5 | off | 124 | 99 | 1.0 | 0.000442 | 517.6 |
+| 1e-3 | 0.5 | on | 91 | 66 | 1.0 | 0.001394 | 429.1 |
+
+- The chosen setting reached the 300-epoch cap (still improving). The cap stays at 300: it was the same for
+  every setting, and raising it now would be an untested change.
+- Augmentation helped in 2 of 4 lr/dropout pairs (3e-4/0.3, 1e-3/0.3) and hurt in the other 2.
+
+**Open**
+- Train A, B, C with the fixed settings; evaluate on the test set once; write-up; push; draft PR.
+
+**Do NOT do next**
+- Do not change `CNN_PARAMS`, `MLP_PARAMS`, `C_CLUSTER_FEATURES` or `MAX_EPOCHS` from here on.
+
+---
+
 ## 2026-12-12 16:05 EST: cluster-feature ablation done; model C input chosen
 
 **What changed**

@@ -1,0 +1,85 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797106524.099934   16904 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797106526.792011   16904 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[2026-12-12 15:15:30] tuning: clusters, cnn
+Images: train 395, validation 85, test 85 | people (classes): 20 | clusters: 40
+Training images per person: 13 to 34
+120 PCA features: 95.75% of training variance; refit matches the CSV (max abs diff 4.8e-06)
+Nearest-centre rule agrees with the Ward labels on 99.0% of training rows
+
+=== Cluster features: PCA dims [10, 20, 120] x ['none', 'onehot', 'distances', 'both'], seeds [42, 7, 123], MLP settings {'lr': 0.001, 'batch_size': 32, 'dropout': 0.5, 'l2': 0.0} ===
+  [2026-12-12 15:16:14] [1/36] {'pca_dims': 10, 'features': 'none', 'seed': 42, 'best_epoch': 123, 'val_cross_entropy': 0.081422, 'val_accuracy': 0.9647, 'val_macro_f1': 0.9601, 'train_seconds': 34.7}
+  [2026-12-12 15:17:00] [2/36] {'pca_dims': 10, 'features': 'none', 'seed': 7, 'best_epoch': 113, 'val_cross_entropy': 0.069579, 'val_accuracy': 0.9647, 'val_macro_f1': 0.9601, 'train_seconds': 46.1}
+WARNING:tensorflow:5 out of the last 7 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000001C2E5F34B80> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:6 out of the last 9 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x000001C2E5F34B80> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+  [2026-12-12 15:17:34] [3/36] {'pca_dims': 10, 'features': 'none', 'seed': 123, 'best_epoch': 103, 'val_cross_entropy': 0.09796, 'val_accuracy': 0.9647, 'val_macro_f1': 0.9601, 'train_seconds': 33.9}
+  [2026-12-12 15:18:20] [4/36] {'pca_dims': 10, 'features': 'onehot', 'seed': 42, 'best_epoch': 106, 'val_cross_entropy': 0.187373, 'val_accuracy': 0.9412, 'val_macro_f1': 0.9268, 'train_seconds': 45.6}
+  [2026-12-12 15:19:13] [5/36] {'pca_dims': 10, 'features': 'onehot', 'seed': 7, 'best_epoch': 127, 'val_cross_entropy': 0.133159, 'val_accuracy': 0.9412, 'val_macro_f1': 0.9267, 'train_seconds': 52.9}
+  [2026-12-12 15:20:01] [6/36] {'pca_dims': 10, 'features': 'onehot', 'seed': 123, 'best_epoch': 114, 'val_cross_entropy': 0.158449, 'val_accuracy': 0.9412, 'val_macro_f1': 0.9289, 'train_seconds': 48.0}
+  [2026-12-12 15:20:58] [7/36] {'pca_dims': 10, 'features': 'distances', 'seed': 42, 'best_epoch': 139, 'val_cross_entropy': 0.021383, 'val_accuracy': 0.9882, 'val_macro_f1': 0.9883, 'train_seconds': 56.7}
+  [2026-12-12 15:22:16] [8/36] {'pca_dims': 10, 'features': 'distances', 'seed': 7, 'best_epoch': 203, 'val_cross_entropy': 0.004937, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 77.8}
+  [2026-12-12 15:23:04] [9/36] {'pca_dims': 10, 'features': 'distances', 'seed': 123, 'best_epoch': 117, 'val_cross_entropy': 0.011755, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 48.5}
+  [2026-12-12 15:23:37] [10/36] {'pca_dims': 10, 'features': 'both', 'seed': 42, 'best_epoch': 67, 'val_cross_entropy': 0.046234, 'val_accuracy': 0.9882, 'val_macro_f1': 0.9883, 'train_seconds': 33.0}
+  [2026-12-12 15:24:16] [11/36] {'pca_dims': 10, 'features': 'both', 'seed': 7, 'best_epoch': 84, 'val_cross_entropy': 0.028709, 'val_accuracy': 0.9882, 'val_macro_f1': 0.9883, 'train_seconds': 38.3}
+  [2026-12-12 15:25:09] [12/36] {'pca_dims': 10, 'features': 'both', 'seed': 123, 'best_epoch': 132, 'val_cross_entropy': 0.016573, 'val_accuracy': 0.9882, 'val_macro_f1': 0.9883, 'train_seconds': 53.6}
+  [2026-12-12 15:26:04] [13/36] {'pca_dims': 20, 'features': 'none', 'seed': 42, 'best_epoch': 131, 'val_cross_entropy': 0.007818, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 53.9}
+  [2026-12-12 15:26:46] [14/36] {'pca_dims': 20, 'features': 'none', 'seed': 7, 'best_epoch': 94, 'val_cross_entropy': 0.011669, 'val_accuracy': 0.9882, 'val_macro_f1': 0.9855, 'train_seconds': 42.7}
+  [2026-12-12 15:27:16] [15/36] {'pca_dims': 20, 'features': 'none', 'seed': 123, 'best_epoch': 58, 'val_cross_entropy': 0.031389, 'val_accuracy': 0.9882, 'val_macro_f1': 0.9855, 'train_seconds': 29.0}
+  [2026-12-12 15:27:49] [16/36] {'pca_dims': 20, 'features': 'onehot', 'seed': 42, 'best_epoch': 68, 'val_cross_entropy': 0.071106, 'val_accuracy': 0.9765, 'val_macro_f1': 0.9738, 'train_seconds': 32.8}
+  [2026-12-12 15:28:19] [17/36] {'pca_dims': 20, 'features': 'onehot', 'seed': 7, 'best_epoch': 57, 'val_cross_entropy': 0.087983, 'val_accuracy': 0.9765, 'val_macro_f1': 0.9738, 'train_seconds': 30.9}
+  [2026-12-12 15:28:55] [18/36] {'pca_dims': 20, 'features': 'onehot', 'seed': 123, 'best_epoch': 75, 'val_cross_entropy': 0.126878, 'val_accuracy': 0.9647, 'val_macro_f1': 0.9566, 'train_seconds': 35.5}
+  [2026-12-12 15:29:35] [19/36] {'pca_dims': 20, 'features': 'distances', 'seed': 42, 'best_epoch': 90, 'val_cross_entropy': 0.009341, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 39.5}
+  [2026-12-12 15:30:10] [20/36] {'pca_dims': 20, 'features': 'distances', 'seed': 7, 'best_epoch': 71, 'val_cross_entropy': 0.009382, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 34.8}
+  [2026-12-12 15:30:42] [21/36] {'pca_dims': 20, 'features': 'distances', 'seed': 123, 'best_epoch': 65, 'val_cross_entropy': 0.014155, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 32.2}
+  [2026-12-12 15:31:11] [22/36] {'pca_dims': 20, 'features': 'both', 'seed': 42, 'best_epoch': 53, 'val_cross_entropy': 0.04071, 'val_accuracy': 0.9765, 'val_macro_f1': 0.9738, 'train_seconds': 28.8}
+  [2026-12-12 15:31:37] [23/36] {'pca_dims': 20, 'features': 'both', 'seed': 7, 'best_epoch': 47, 'val_cross_entropy': 0.065023, 'val_accuracy': 0.9882, 'val_macro_f1': 0.9883, 'train_seconds': 26.1}
+  [2026-12-12 15:32:00] [24/36] {'pca_dims': 20, 'features': 'both', 'seed': 123, 'best_epoch': 38, 'val_cross_entropy': 0.064157, 'val_accuracy': 0.9529, 'val_macro_f1': 0.94, 'train_seconds': 23.0}
+  [2026-12-12 15:33:04] [25/36] {'pca_dims': 120, 'features': 'none', 'seed': 42, 'best_epoch': 159, 'val_cross_entropy': 0.001111, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 63.1}
+  [2026-12-12 15:33:37] [26/36] {'pca_dims': 120, 'features': 'none', 'seed': 7, 'best_epoch': 70, 'val_cross_entropy': 0.007916, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 33.5}
+  [2026-12-12 15:34:33] [27/36] {'pca_dims': 120, 'features': 'none', 'seed': 123, 'best_epoch': 138, 'val_cross_entropy': 0.001187, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 55.6}
+  [2026-12-12 15:35:28] [28/36] {'pca_dims': 120, 'features': 'onehot', 'seed': 42, 'best_epoch': 127, 'val_cross_entropy': 0.00083, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 55.1}
+  [2026-12-12 15:35:55] [29/36] {'pca_dims': 120, 'features': 'onehot', 'seed': 7, 'best_epoch': 49, 'val_cross_entropy': 0.022348, 'val_accuracy': 0.9882, 'val_macro_f1': 0.9829, 'train_seconds': 26.9}
+  [2026-12-12 15:36:38] [30/36] {'pca_dims': 120, 'features': 'onehot', 'seed': 123, 'best_epoch': 94, 'val_cross_entropy': 0.00487, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 42.7}
+  [2026-12-12 15:37:44] [31/36] {'pca_dims': 120, 'features': 'distances', 'seed': 42, 'best_epoch': 164, 'val_cross_entropy': 0.00221, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 65.7}
+  [2026-12-12 15:38:44] [32/36] {'pca_dims': 120, 'features': 'distances', 'seed': 7, 'best_epoch': 150, 'val_cross_entropy': 0.000926, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 59.6}
+  [2026-12-12 15:39:31] [33/36] {'pca_dims': 120, 'features': 'distances', 'seed': 123, 'best_epoch': 112, 'val_cross_entropy': 0.00098, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 47.7}
+  [2026-12-12 15:40:14] [34/36] {'pca_dims': 120, 'features': 'both', 'seed': 42, 'best_epoch': 93, 'val_cross_entropy': 0.001491, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 42.6}
+  [2026-12-12 15:40:46] [35/36] {'pca_dims': 120, 'features': 'both', 'seed': 7, 'best_epoch': 66, 'val_cross_entropy': 0.010151, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 32.0}
+  [2026-12-12 15:41:43] [36/36] {'pca_dims': 120, 'features': 'both', 'seed': 123, 'best_epoch': 137, 'val_cross_entropy': 0.003071, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 56.5}
+Saved: outputs\classifier\cluster_features_runs.csv
+ pca_dims  features  n_inputs  val_accuracy_mean  val_accuracy_std  val_macro_f1_mean  val_cross_entropy_mean  val_cross_entropy_std  one_nn_val_accuracy
+       10      none        10           0.964700          0.000000           0.960100                0.082987               0.014255             0.941176
+       10    onehot        50           0.941200          0.000000           0.927467                0.159660               0.027127             0.941176
+       10 distances        50           0.996067          0.006813           0.996100                0.012692               0.008263             0.941176
+       10      both        90           0.988200          0.000000           0.988300                0.030505               0.014912             0.941176
+       20      none        20           0.992133          0.006813           0.990333                0.016959               0.012645             0.964706
+       20    onehot        60           0.972567          0.006813           0.968067                0.095322               0.028601             0.964706
+       20 distances        60           1.000000          0.000000           1.000000                0.010959               0.002768             0.964706
+       20      both       100           0.972533          0.017981           0.967367                0.056630               0.013794             0.964706
+      120      none       120           1.000000          0.000000           1.000000                0.003405               0.003907             1.000000
+      120    onehot       160           0.996067          0.006813           0.994300                0.009349               0.011437             1.000000
+      120 distances       160           1.000000          0.000000           1.000000                0.001372               0.000726             1.000000
+      120      both       200           1.000000          0.000000           1.000000                0.004904               0.004612             1.000000
+Saved: outputs\classifier\cluster_features_summary.csv
+
+=== CNN search on the images: 8 settings ===
+  [2026-12-12 16:00:24] [1/8] {'lr': 0.001, 'batch_size': 32, 'dropout': 0.3, 'l2': 0.0001, 'augment': True, 'best_epoch': 122, 'val_cross_entropy': 0.000258, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 1120.3}
+  [2026-12-12 16:04:12] [2/8] {'lr': 0.001, 'batch_size': 32, 'dropout': 0.3, 'l2': 0.0001, 'augment': False, 'best_epoch': 33, 'val_cross_entropy': 0.000429, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 228.0}
+  [2026-12-12 16:11:21] [3/8] {'lr': 0.001, 'batch_size': 32, 'dropout': 0.5, 'l2': 0.0001, 'augment': True, 'best_epoch': 66, 'val_cross_entropy': 0.001394, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 429.1}
+  [2026-12-12 16:16:42] [4/8] {'lr': 0.001, 'batch_size': 32, 'dropout': 0.5, 'l2': 0.0001, 'augment': False, 'best_epoch': 56, 'val_cross_entropy': 0.000174, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 320.6}
+  [2026-12-12 16:37:31] [5/8] {'lr': 0.0003, 'batch_size': 32, 'dropout': 0.3, 'l2': 0.0001, 'augment': True, 'best_epoch': 300, 'val_cross_entropy': 2.4e-05, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 1249.4}
+  [2026-12-12 16:52:20] [6/8] {'lr': 0.0003, 'batch_size': 32, 'dropout': 0.3, 'l2': 0.0001, 'augment': False, 'best_epoch': 184, 'val_cross_entropy': 0.000225, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 888.8}
+  [2026-12-12 17:04:20] [7/8] {'lr': 0.0003, 'batch_size': 32, 'dropout': 0.5, 'l2': 0.0001, 'augment': True, 'best_epoch': 128, 'val_cross_entropy': 0.000304, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 719.8}
+  [2026-12-12 17:12:58] [8/8] {'lr': 0.0003, 'batch_size': 32, 'dropout': 0.5, 'l2': 0.0001, 'augment': False, 'best_epoch': 99, 'val_cross_entropy': 0.000442, 'val_accuracy': 1.0, 'val_macro_f1': 1.0, 'train_seconds': 517.6}
+    lr  batch_size  dropout     l2  augment  n_inputs  parameters  epochs_run  best_epoch  val_cross_entropy  val_accuracy  val_macro_f1  train_seconds
+0.0003          32      0.3 0.0001     True     10304      817460         300         300           0.000024           1.0           1.0         1249.4
+0.0010          32      0.5 0.0001    False     10304      817460          81          56           0.000174           1.0           1.0          320.6
+0.0003          32      0.3 0.0001    False     10304      817460         209         184           0.000225           1.0           1.0          888.8
+0.0010          32      0.3 0.0001     True     10304      817460         147         122           0.000258           1.0           1.0         1120.3
+0.0003          32      0.5 0.0001     True     10304      817460         153         128           0.000304           1.0           1.0          719.8
+0.0010          32      0.3 0.0001    False     10304      817460          58          33           0.000429           1.0           1.0          228.0
+0.0003          32      0.5 0.0001    False     10304      817460         124          99           0.000442           1.0           1.0          517.6
+0.0010          32      0.5 0.0001     True     10304      817460          91          66           0.001394           1.0           1.0          429.1
+Saved: outputs\classifier\tuning_cnn.csv
+[2026-12-12 17:12:58] done
