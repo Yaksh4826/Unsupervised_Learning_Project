@@ -34,6 +34,7 @@ Run > Configuration per file):
     python nn_classifier.py --tune cnn         # CNN grid search on the validation set (slow)
     python nn_classifier.py --tune clusters    # do cluster features help? (3 seeds per setting)
     python nn_classifier.py --evaluate         # the ONE final test-set evaluation + figures
+    python nn_classifier.py --figures          # redraw the figures from the saved results only
 Outputs go to outputs/classifier/ (CSV results, saved models, figures).
 
 Tested with Python 3.13, TensorFlow 2.22 / Keras 3.15, scikit-learn 1.9, NumPy 2.5.
@@ -681,22 +682,8 @@ def evaluate():
          for key in preds for i in np.flatnonzero(preds[key]["test"][0] != y["test"])],
         columns=["model", "test_row", "true_person", "predicted_person", "confidence"])
 
-    # Figures first, so a plotting problem cannot leave half-written result files behind
-    faces = data["faces"]["test"]
-    accuracy = accuracy_score(y["test"], y_pred)
-    plot_training_curves(list(MODELS))
-    plot_architecture(list(MODELS), data)
-    plot_confusion_matrix(y["test"], y_pred, n,
-                          f"Model {selected} ({MODELS[selected][0]}): test set, "
-                          f"accuracy {accuracy:.1%}",
-                          f"confusion_matrix_test_{MODELS[selected][1]}.png")
-    plot_sample_predictions(faces, y["test"], y_pred, proba, n,
-                            f"Model {selected} ({MODELS[selected][0]}): one test image per "
-                            "person, true and predicted person ID",
-                            f"test_predictions_{MODELS[selected][1]}.png")
-    if len(errors):
-        plot_errors(faces, errors, "Misclassified test images (all models)", "test_errors.png")
-
+    # Results are saved first; the figures are then drawn from the saved files, so they can
+    # be redrawn later (--figures) without running any model on the test set again.
     save_csv(results, "test_results.csv")
     save_csv(per_person, f"per_person_test_{MODELS[selected][1]}.csv")
     save_csv(predictions, "test_predictions.csv")
@@ -706,7 +693,43 @@ def evaluate():
     print(f"\nMisclassified test images: {len(errors)}")
     if len(errors):
         print(errors.to_string(index=False))
+    make_figures(data)
     print(f"[{stamp()}] done")
+
+
+def make_figures(data=None):
+    """
+    Draw the report figures from the SAVED results (training histories, saved models,
+    test_predictions.csv, test_errors.csv). No model is run on the test set here.
+    """
+    paths = {name: os.path.join(OUT_DIR, name) for name in
+             ("validation_summary.csv", "test_predictions.csv", "test_errors.csv")}
+    missing = [name for name, path in paths.items() if not os.path.exists(path)]
+    if missing:
+        raise SystemExit(f"{', '.join(missing)} not found: run --evaluate first.")
+    data = data or load_data()
+    summary = pd.read_csv(paths["validation_summary.csv"])
+    selected = summary.loc[summary["selected"].astype(bool), "model"].item()
+    predictions = pd.read_csv(paths["test_predictions.csv"])
+    errors = pd.read_csv(paths["test_errors.csv"])
+    y_true = predictions["true_person"].to_numpy()
+    assert np.array_equal(y_true, data["y"]["test"]), "saved predictions do not match the test split"
+    y_pred = predictions[f"pred_{selected}"].to_numpy()
+    confidence = predictions[f"conf_{selected}"].to_numpy()
+    faces = data["faces"]["test"]
+
+    plot_training_curves(list(MODELS))
+    plot_architecture(list(MODELS), data)
+    plot_confusion_matrix(y_true, y_pred, data["n_classes"],
+                          f"Model {selected} ({MODELS[selected][0]}): test set, "
+                          f"accuracy {accuracy_score(y_true, y_pred):.1%}",
+                          f"confusion_matrix_test_{MODELS[selected][1]}.png")
+    plot_sample_predictions(faces, y_true, y_pred, confidence, data["n_classes"],
+                            f"Model {selected} ({MODELS[selected][0]}): one test image per "
+                            "person, true and predicted person ID",
+                            f"test_predictions_{MODELS[selected][1]}.png")
+    if len(errors):
+        plot_errors(faces, errors, "Misclassified test images (all models)", "test_errors.png")
 
 
 # ============================================================
@@ -801,7 +824,9 @@ def _layer_blocks(model):
         if kind == "Conv2D":
             group = lays[i:i + 4]           # Conv2D -> BatchNormalization -> ReLU -> MaxPooling2D
             k = layer.kernel_size[0]
-            blocks.append((f"Conv {k}x{k}, {layer.filters} filters, BatchNorm, ReLU, MaxPool 2x2",
+            l2 = float(getattr(layer.kernel_regularizer, "l2", 0.0) or 0.0)
+            blocks.append((f"Conv {k}x{k}, {layer.filters} filters, BatchNorm, ReLU, MaxPool 2x2"
+                           + (f", L2 {l2:g}" if l2 > 0 else ""),
                            _shape_text(group[-1].output.shape[1:]),
                            sum(g.count_params() for g in group)))
             i += len(group)
@@ -812,8 +837,9 @@ def _layer_blocks(model):
             text = "Standardize each input (training mean / std)"
         elif kind == "Dense":
             act = layer.activation.__name__
+            l2 = getattr(layer.kernel_regularizer, "l2", 0.0)   # L2(0) is no regularization
             text = (f"Dense {layer.units}, {'softmax output' if act == 'softmax' else act}"
-                    + (", L2" if layer.kernel_regularizer is not None else ""))
+                    + (f", L2 {float(l2):g}" if l2 and float(l2) > 0 else ""))
         elif kind == "Dropout":
             text = f"Dropout {layer.rate:g}"
         else:
@@ -830,7 +856,7 @@ def plot_architecture(keys, data):
     models = {k: load_saved_model(k) for k in keys}
     blocks = {k: _layer_blocks(m) for k, m in models.items()}
     rows = max(len(b) for b in blocks.values())
-    fig, axes = plt.subplots(1, len(keys), figsize=(5.6 * len(keys), 0.62 * rows + 1.4),
+    fig, axes = plt.subplots(1, len(keys), figsize=(6.4 * len(keys), 0.62 * rows + 1.4),
                              squeeze=False)
     for ax, key in zip(axes[0], keys):
         ax.set_xlim(0, 1)
@@ -900,7 +926,8 @@ def _show_face(ax, face, caption, wrong):
         spine.set_linewidth(3)
 
 
-def plot_sample_predictions(faces, y_true, y_pred, proba, n_classes, title, filename, ncols=5):
+def plot_sample_predictions(faces, y_true, y_pred, confidence, n_classes, title, filename,
+                            ncols=5):
     """One test image per person; a misclassified image of that person is shown if there is one."""
     picks = []
     for person in range(n_classes):
@@ -908,12 +935,12 @@ def plot_sample_predictions(faces, y_true, y_pred, proba, n_classes, title, file
         wrong = idx[y_pred[idx] != person]
         picks.append(wrong[0] if len(wrong) else idx[0])
     nrows = int(np.ceil(len(picks) / ncols))
-    fig, axes = plt.subplots(nrows, ncols, figsize=(1.75 * ncols, 2.45 * nrows), squeeze=False)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(1.75 * ncols, 2.7 * nrows), squeeze=False)
     for ax, i in zip(axes.flat, picks):
         wrong = y_pred[i] != y_true[i]
         verdict = "wrong" if wrong else "correct"
         _show_face(ax, faces[i], f"true {y_true[i]} | pred {y_pred[i]}\n"
-                   f"{verdict} ({proba[i].max():.0%})", wrong)
+                   f"{verdict} ({confidence[i]:.0%})", wrong)
     for ax in axes.flat[len(picks):]:
         ax.set_visible(False)
     fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=10.5)
@@ -924,7 +951,7 @@ def plot_sample_predictions(faces, y_true, y_pred, proba, n_classes, title, file
 def plot_errors(faces, errors, title, filename, ncols=5, max_images=20):
     errors = errors.head(max_images)
     nrows = int(np.ceil(len(errors) / ncols))
-    fig, axes = plt.subplots(nrows, ncols, figsize=(1.75 * ncols, 2.45 * nrows), squeeze=False)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(1.75 * ncols, 2.7 * nrows), squeeze=False)
     for ax, e in zip(axes.flat, errors.itertuples()):
         confidence = "" if pd.isna(e.confidence) else f" ({e.confidence:.0%})"
         _show_face(ax, faces[e.test_row],
@@ -953,6 +980,8 @@ if __name__ == "__main__":
     parser.add_argument("--models", nargs="+", default=list(MODELS), choices=list(MODELS))
     parser.add_argument("--evaluate", action="store_true",
                         help="the one final test-set evaluation, plus the report figures")
+    parser.add_argument("--figures", action="store_true",
+                        help="redraw the report figures from the saved results (no test-set run)")
     parser.add_argument("--tune", nargs="*", choices=["mlp", "cnn", "clusters"],
                         help="run a validation-set search instead of training the final models")
     parser.add_argument("--jobs", type=int, default=1 if _in_ipython() else 2,
@@ -964,5 +993,7 @@ if __name__ == "__main__":
         tune(args.tune or ["mlp", "clusters", "cnn"], args.jobs)
     elif args.evaluate:
         evaluate()
+    elif args.figures:
+        make_figures()
     else:
         train_final_models(args.models)

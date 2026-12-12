@@ -1,0 +1,7 @@
+model,test_row,true_person,predicted_person,confidence
+1-NN PCA,14,14,15,
+1-NN pixels,14,14,15,
+A,9,8,13,0.7968
+A,14,14,15,0.7896
+A,68,1,10,0.3712
+C,14,14,15,0.6437

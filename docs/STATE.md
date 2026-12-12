@@ -4,6 +4,40 @@ Newest entry first. Every number states when it was measured and on what data.
 
 ---
 
+## 2026-12-12 17:40 EST: test set evaluated (once)
+
+**What changed**
+- `--evaluate` ran once, 2026-12-12 17:35:45–17:35:51 EST (log `outputs/classifier/logs/evaluate.log`):
+  `test_results.csv`, `per_class_report.txt`, `per_person_test_B_cnn_images.csv`, `test_predictions.csv`,
+  `test_errors.csv`, and the figures in `outputs/classifier/figures/`.
+- Plotting fixes AFTER the evaluation (no number changed): the architecture figure showed "L2" on layers with
+  L2 = 0 and now prints the real value; the misclassified-images figure had an overlapping caption. Added
+  `--figures`, which redraws the figures from the saved results without running any model on the test set.
+  The three result CSVs were checked byte-identical (md5) before and after; a second `--evaluate` is refused.
+
+**Numbers** (test set, 85 images; models fixed at 17:35:18 EST; B was selected on validation beforehand)
+
+| Model | Test accuracy | Macro precision | Macro recall | Macro F1 | Errors | Test cross-entropy |
+|---|---|---|---|---|---|---|
+| 1-NN on 120 PCA | 0.9882 | 0.9900 | 0.9833 | 0.9844 | 1 | n/a |
+| 1-NN on raw pixels | 0.9882 | 0.9900 | 0.9833 | 0.9844 | 1 | n/a |
+| A: MLP, 120 PCA | 0.9647 | 0.9717 | 0.9542 | 0.9572 | 3 | 0.0659 |
+| **B: CNN, images (selected)** | **1.0000** | **1.0000** | **1.0000** | **1.0000** | **0** | **0.0036** |
+| C: MLP, 120 PCA + centre distances | 0.9882 | 0.9900 | 0.9833 | 0.9844 | 1 | 0.0375 |
+
+- Errors: test row 14 (person 14 -> 15) is missed by both 1-NN baselines, A and C; A also misses row 9 (8 -> 13)
+  and row 68 (1 -> 10). B: all 20 people at precision = recall = 1.0.
+- Lowest confidence of a correct prediction: B 0.7473, A 0.6693, C 0.5289 (from `test_predictions.csv`).
+- Validation: every model and baseline 1.0 (85/85).
+
+**Open**
+- Section 5 write-up (Markdown), push branch, draft PR.
+
+**Do NOT do next**
+- Do not run `--evaluate` again, retrain, or change settings and report new test numbers; the test set is used.
+
+---
+
 ## 2026-12-12 17:40 EST: final models trained; final model selected on validation (before any test use)
 
 **What changed**

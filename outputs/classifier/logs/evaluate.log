@@ -1,0 +1,42 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797114942.188323   16608 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797114943.950111   16608 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+[2026-12-12 17:35:45] final evaluation (selected on validation: model B)
+Images: train 395, validation 85, test 85 | people (classes): 20 | clusters: 40
+Training images per person: 13 to 34
+120 PCA features: 95.75% of training variance; refit matches the CSV (max abs diff 4.8e-06)
+Nearest-centre rule agrees with the Ward labels on 99.0% of training rows
+WARNING:tensorflow:5 out of the last 13 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x0000024D81C8C860> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+Saved: outputs\classifier\figures\training_curves.png
+Saved: outputs\classifier\figures\architectures.png
+Saved: outputs\classifier\figures\confusion_matrix_test_B_cnn_images.png
+Saved: outputs\classifier\figures\test_predictions_B_cnn_images.png
+Saved: outputs\classifier\figures\test_errors.png
+Saved: outputs\classifier\test_results.csv
+Saved: outputs\classifier\per_person_test_B_cnn_images.csv
+Saved: outputs\classifier\test_predictions.csv
+Saved: outputs\classifier\test_errors.csv
+
+=== Validation and test results ===
+      model      split  selected_on_validation  accuracy  macro_precision  macro_recall  macro_f1  errors  images  cross_entropy
+   1-NN PCA validation                   False    1.0000           1.0000        1.0000    1.0000       0      85            NaN
+   1-NN PCA       test                   False    0.9882           0.9900        0.9833    0.9844       1      85            NaN
+1-NN pixels validation                   False    1.0000           1.0000        1.0000    1.0000       0      85            NaN
+1-NN pixels       test                   False    0.9882           0.9900        0.9833    0.9844       1      85            NaN
+          A validation                   False    1.0000           1.0000        1.0000    1.0000       0      85         0.0011
+          A       test                   False    0.9647           0.9717        0.9542    0.9572       3      85         0.0659
+          B validation                    True    1.0000           1.0000        1.0000    1.0000       0      85         0.0000
+          B       test                    True    1.0000           1.0000        1.0000    1.0000       0      85         0.0036
+          C validation                   False    1.0000           1.0000        1.0000    1.0000       0      85         0.0022
+          C       test                   False    0.9882           0.9900        0.9833    0.9844       1      85         0.0375
+
+Misclassified test images: 6
+      model  test_row  true_person  predicted_person  confidence
+   1-NN PCA        14           14                15         NaN
+1-NN pixels        14           14                15         NaN
+          A         9            8                13      0.7968
+          A        14           14                15      0.7896
+          A        68            1                10      0.3712
+          C        14           14                15      0.6437
+[2026-12-12 17:35:51] done
