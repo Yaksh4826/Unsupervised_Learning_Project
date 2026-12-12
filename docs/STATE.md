@@ -4,6 +4,33 @@ Newest entry first. Every number states when it was measured and on what data.
 
 ---
 
+## 2026-12-12 14:55 EST: classifier script adapted to the new data (not yet tuned)
+
+**What changed**
+- `nn_classifier.py` rebuilt from the old script for the new data: person ID target, number of classes read
+  from the data, 120 PCA features from the team's CSV (validation/test through `pca_script.apply_pca`, fit on
+  train only), cluster features from the CSV's Ward labels (validation/test: nearest training-cluster centre),
+  real face images from `umist_images.npz` for the figures.
+- Built-in checks: CSV rows vs `y_train` (PCA refit must match), image labels vs split labels, labels 0..n-1.
+- `--evaluate` refuses to run a second time once `test_results.csv` exists (test set used once).
+- Models are saved without the optimizer state (CNN 3.4 MB instead of 9.9 MB in a 3-epoch trial).
+- CNN search now also tries augmentation on/off.
+
+**Evidence**
+- End-to-end trial with 3-epoch models, 2026-12-12 14:48–14:51 EST, outputs in a temporary folder outside the
+  repo, with the validation set standing in for the test set (the real test set was not touched). Every step
+  and every figure ran; a second `--evaluate` was refused. Its scores are meaningless (3 epochs) and are not
+  reported anywhere.
+
+**Open**
+- `--tune mlp`, then set `MLP_PARAMS`; `--tune clusters cnn`, then set `CNN_PARAMS`; train; evaluate once; write-up.
+
+**Do NOT do next**
+- Do not run `--evaluate` before `MLP_PARAMS` / `CNN_PARAMS` are fixed from the validation searches and the
+  final models are trained.
+
+---
+
 ## 2026-12-12 14:40 EST: data and pipeline inspected; target chosen
 
 **What changed**
