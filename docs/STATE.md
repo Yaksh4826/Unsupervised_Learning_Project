@@ -4,6 +4,27 @@ Newest entry first. Every number states when it was measured and on what data.
 
 ---
 
+## 2026-12-12 17:45 EST: Section 5 write-up added
+
+**What changed**
+- `docs/Section5_NN_Classifier.md`: the Section 5 report text (data, architecture, rationale, tuning tables,
+  cluster-feature study, validation/test metrics, sample predictions, baseline comparison, insights,
+  limitations). Every number comes from the 2026-12-12 run's CSVs in `outputs/classifier/` (tables
+  generated from the CSVs, summary claims re-checked against them).
+- Corrections made while checking: the 15:20 entry said 9 of 16 MLP runs hit the 300-epoch cap (correct: 8);
+  the 17:15 entry said augmentation helped in 2 of 4 CNN pairs (correct: 3 of 4). Both fixed in place and marked.
+
+**Numbers**: none new; see the entries below.
+
+**Open**
+- Push `aboud/nn-classifier-v2`, open a draft PR to `main`.
+
+**Do NOT do next**
+- Do not merge the PR, and do not mark it ready for review; the team decides.
+- Do not add numbers from the old PR #2 (old 402/86/87 split) to the report.
+
+---
+
 ## 2026-12-12 17:40 EST: test set evaluated (once)
 
 **What changed**
@@ -94,7 +115,8 @@ time, no restart; only the separate waiting task was stopped by a low-memory saf
 
 - The chosen setting reached the 300-epoch cap (still improving). The cap stays at 300: it was the same for
   every setting, and raising it now would be an untested change.
-- Augmentation helped in 2 of 4 lr/dropout pairs (3e-4/0.3, 1e-3/0.3) and hurt in the other 2.
+- Augmentation lowered validation cross-entropy in 3 of 4 lr/dropout pairs and raised it only at lr 1e-3 / dropout 0.5
+  [corrected 17:45; first written as "2 of 4"].
 
 **Open**
 - Train A, B, C with the fixed settings; evaluate on the test set once; write-up; push; draft PR.
@@ -155,7 +177,7 @@ this process.)
 | Validation accuracy | 1.0 (85/85) for all 16 settings |
 | Best validation cross-entropy | 0.001111 (lr 1e-3, batch 32, dropout 0.5, L2 0; best epoch 159 of 184) |
 | Worst validation cross-entropy | 0.010608 (lr 3e-4, batch 32, dropout 0.3, L2 1e-4) |
-| Runs that reached the 300-epoch cap | 9 of 16 (mostly lr 3e-4) |
+| Runs that reached the 300-epoch cap | 8 of 16 (6 of the 8 lr 3e-4 runs) [corrected 17:45; first written as 9] |
 | CSV vs `apply_pca` refit, max abs diff | 4.8e-06 |
 
 **Open**
