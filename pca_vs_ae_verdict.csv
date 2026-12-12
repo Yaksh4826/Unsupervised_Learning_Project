@@ -1,0 +1,6 @@
+k,val_r2,ssim,neighbourhood,knn1,silhouette,kmeans_nmi
+10,Autoencoder,Autoencoder,PCA,Autoencoder,tie,tie
+20,Autoencoder,Autoencoder,PCA,tie,tie,tie
+50,PCA,tie,PCA,PCA,PCA,tie
+70,PCA,tie,PCA,PCA,tie,tie
+100,PCA,PCA,PCA,PCA,PCA,PCA
