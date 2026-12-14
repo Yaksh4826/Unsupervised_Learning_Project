@@ -681,3 +681,189 @@ if __name__ == "__main__":
 
 
 
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix
+)
+
+import tensorflow as tf
+from tensorflow.keras import Sequential
+from tensorflow.keras.layers import Input, Dense, Dropout
+from tensorflow.keras.callbacks import EarlyStopping
+
+# ------------------------------
+# 1. Prepare data
+# ------------------------------
+
+X_train = X_train_pca.astype("float32")
+X_val = X_val_pca.astype("float32")
+X_test = X_test_pca.astype("float32")
+
+encoder = LabelEncoder()
+y_train_encoded = encoder.fit_transform(y_train)
+y_val_encoded = encoder.transform(y_val)
+y_test_encoded = encoder.transform(y_test)
+
+num_classes = len(encoder.classes_)
+
+print("Training:", X_train.shape)
+print("Validation:", X_val.shape)
+print("Testing:", X_test.shape)
+print("Number of individuals:", num_classes)
+
+# ------------------------------
+# 2. Build ANN model
+# ------------------------------
+
+model = Sequential([
+    Input(shape=(X_train.shape[1],)),
+    Dense(128, activation="relu"),
+    Dropout(0.3),
+    Dense(64, activation="relu"),
+    Dropout(0.2),
+    Dense(num_classes, activation="softmax")
+])
+
+model.compile(
+    optimizer=tf.keras.optimizers.Adam(learning_rate=0.001),
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)
+
+model.summary()
+
+# ------------------------------
+# 3. Train model
+# ------------------------------
+
+early_stop = EarlyStopping(
+    monitor="val_loss",
+    patience=15,
+    restore_best_weights=True
+)
+
+history = model.fit(
+    X_train,
+    y_train_encoded,
+    validation_data=(X_val, y_val_encoded),
+    epochs=150,
+    batch_size=32,
+    callbacks=[early_stop],
+    verbose=1
+)
+
+# ------------------------------
+# 4. Evaluate test data
+# ------------------------------
+
+predictions = model.predict(X_test)
+y_pred_encoded = np.argmax(predictions, axis=1)
+
+accuracy = accuracy_score(y_test_encoded, y_pred_encoded)
+
+print(f"\nTest Accuracy: {accuracy:.4f}")
+print("\nClassification Report:")
+print(classification_report(
+    y_test_encoded,
+    y_pred_encoded,
+    labels=np.arange(num_classes),
+    target_names=[str(label) for label in encoder.classes_],
+    zero_division=0
+))
+
+# ------------------------------
+# 5. Training curves
+# ------------------------------
+
+plt.figure(figsize=(12, 4))
+
+plt.subplot(1, 2, 1)
+plt.plot(history.history["accuracy"], label="Training")
+plt.plot(history.history["val_accuracy"], label="Validation")
+plt.title("Model Accuracy")
+plt.xlabel("Epoch")
+plt.ylabel("Accuracy")
+plt.legend()
+
+plt.subplot(1, 2, 2)
+plt.plot(history.history["loss"], label="Training")
+plt.plot(history.history["val_loss"], label="Validation")
+plt.title("Model Loss")
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.legend()
+
+plt.tight_layout()
+plt.show()
+
+# ------------------------------
+# 6. Confusion matrix
+# ------------------------------
+
+cm = confusion_matrix(
+    y_test_encoded,
+    y_pred_encoded,
+    labels=np.arange(num_classes)
+)
+
+plt.figure(figsize=(12, 10))
+sns.heatmap(
+    cm,
+    annot=True,
+    fmt="d",
+    cmap="Blues",
+    xticklabels=encoder.classes_,
+    yticklabels=encoder.classes_
+)
+plt.title("Confusion Matrix - ANN")
+plt.xlabel("Predicted Identity")
+plt.ylabel("Actual Identity")
+plt.tight_layout()
+plt.show()
+
+# ------------------------------
+# 7. Display predictions
+# ------------------------------
+
+correct = np.where(y_test_encoded == y_pred_encoded)[0]
+incorrect = np.where(y_test_encoded != y_pred_encoded)[0]
+
+selected = np.concatenate([
+    correct[:4],
+    incorrect[:4]
+])
+
+if len(selected) > 0:
+    plt.figure(figsize=(12, 5))
+
+    for i, idx in enumerate(selected):
+        plt.subplot(2, 4, i + 1)
+
+        actual = encoder.classes_[y_test_encoded[idx]]
+        predicted = encoder.classes_[y_pred_encoded[idx]]
+
+        plt.bar(
+            np.arange(num_classes),
+            predictions[idx]
+        )
+        plt.title(f"Actual: {actual}\nPredicted: {predicted}")
+        plt.xlabel("Identity")
+        plt.ylabel("Probability")
+
+    plt.tight_layout()
+    plt.show()
+
+# ------------------------------
+# 8. Save model
+# ------------------------------
+
+  
+  
+  
+model.save("mode.keras")
